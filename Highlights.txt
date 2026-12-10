@@ -1,0 +1,5 @@
+Four-level EEG–MEG tests span EEGNet, FBCSP-LDA, and Transformer benchmarks.
+CAMBER gains 12.39–16.83 pp over external benchmarks at 76.39% accuracy.
+Explicit EEG–MEG interactions and adaptive mixing complement a frozen Anchor.
+CAMBER uses 5,987 parameters and averages 3.81 ms per-trial CPU inference.
+CAMBER repairs 253/530 shared errors; interventions probe gate–feature coupling.

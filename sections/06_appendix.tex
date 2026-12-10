@@ -1,0 +1,60 @@
+\section{Baseline implementation details}
+\label{sec:baseline_implementation}
+\paragraph{EEGNet}
+The EEG encoder uses four temporal filters with a kernel length of 31 and a separable temporal kernel of 15; the MEG encoder uses eight temporal filters with kernel lengths of 63 and 31, respectively. The spatial depth multiplier is two. Both encoders use batch normalization, ELU activations, average pooling, dropout 0.3, and a 180-dimensional final feature vector. Broadband inputs are divided by each trial's standard deviation across channels and samples, with a numerical stabilizer of $10^{-6}$. The band-restricted version uses the sum of the 8--13 and 15--28~Hz filtered signals, with fourth-order Butterworth design parameters, forward--backward filtering, and 250-sample odd padding.
+
+Unimodal EEGNet training uses AdamW with learning rate $8\times10^{-4}$, weight decay $10^{-3}$, batch size 30, and label smoothing 0.04. Candidate epoch counts are 10, 30, and 60; selection uses pooled inner-validation accuracy, then lower validation cross-entropy and fewer epochs. Decision fusion is an equal average of the two predicted probability vectors. Feature fusion freezes both encoders, including batch-normalization state, concatenates their features into 360 dimensions, applies training-only feature standardization, and fits one linear three-class head. That head uses AdamW for 30 epochs with learning rate $5\times10^{-4}$, weight decay $2\times10^{-3}$, batch size 30, and label smoothing 0.04. These are the original comparison settings.
+
+\paragraph{EEGNet fusion with an extended budget and unfrozen encoders.}
+An additional control matched the 40+120 epoch schedule and the 8--13 and 18--30~Hz bands. Both modality encoders were pretrained separately for 40 epochs on the outer training partition. Their 180-dimensional features were then concatenated, standardized using statistics fitted only to the pretrained features of the 120 outer training trials, and supplied to a new linear three-class head. Both encoders, including their batch-normalization states, were unfrozen for 120 further epochs of joint optimization with the fusion head. Encoder and head optimizer settings, batch size, and label smoothing followed the original EEGNet settings above; the feature-standardization statistics remained fixed during fine-tuning. The final epoch was evaluated once on the 30 held-out trials, without test-based checkpoint selection or hyperparameter tuning. All 12 participants and five archived outer folds were used, with initial seed 20261207 and deterministic participant/fold offsets. Matching epoch counts does not imply equal floating-point operations across architectures.
+
+The three FBCSP--LDA variants and the Transformer used the corresponding modality inputs from the paired 64-channel, 1000-sample epochs at 250~Hz and the archived five-block partitions. Each outer training set contained 120 trials. Each of its four inner splits used 90 training and 30 validation trials. Candidate selection maximized pooled inner-validation accuracy, with ties resolved by lower cross-entropy and then the smaller feature count or shorter training duration. The selected model was refitted on all 120 outer training trials before evaluation on the 30 held-out trials.
+
+\paragraph{FBCSP--LDA modality variants.}
+Nine 4-Hz bands covered 4--40~Hz. Chebyshev type-II filters used 3-dB passband loss, 30-dB stopband attenuation, and 2-Hz transition bands, and were applied forward and backward within each epoch. Trial covariance matrices were trace normalized. For each modality, frequency band, and one-versus-rest task, two pairs of extreme generalized eigenvectors were retained. Class-mean covariance matrices were regularized with a fixed 0.001 identity-mixture coefficient. Log normalized projected variances were computed separately for each modality. The EEG and MEG variants used only their respective modality features. The fusion variant concatenated features across modalities. Training-set mutual information ranked the features, and each selected feature retained its complementary CSP partner. The candidate numbers of retained pairs were 6, 12, and 24. Feature-pair selection, standardization, and automatic-shrinkage LDA were fitted independently for each variant within its corresponding training partition. These implementations apply the filter-bank CSP framework~\cite{ang2012fbcsp} with an LDA classifier to unimodal decoding and bimodal feature fusion.
+
+\paragraph{Bidirectional cross-modal Transformer.}
+Separate one-dimensional convolutions mapped 64 channels to 32 features using a kernel and stride of 25 samples. GELU activation and average pooling over five consecutive patches produced eight 0.5-s tokens per modality. Learned positional embeddings were added to the tokens. Two separately parameterized four-head cross-attention blocks used EEG queries with MEG keys and values, and MEG queries with EEG keys and values, respectively. Each block combined residual attention and layer normalization with a 32--64--32 feed-forward network. The two output sequences were averaged over time, concatenated, normalized, and mapped to three class logits. Dropout was 0.2. Training used AdamW with learning rate 0.001, weight decay 0.001, batch size 30, and gradient-norm clipping at 1.0. Candidate checkpoints were 10, 30, and 60 epochs. Channel RMS scales were fitted on the corresponding training trials. This compact architecture adapts directional cross-modal attention~\cite{tsai2019multimodal} to paired EEG--MEG epochs.
+
+\paragraph{Statistical comparison.}
+Each method produced 150 out-of-fold predictions per participant. Accuracy was calculated within participants and averaged across the 12 participants. Confidence intervals used 10,000 participant-level bootstrap resamples with percentile limits and seed 20261025. The four FBCSP--LDA and Transformer paired comparisons with CAMBER formed one Holm family, using exact two-sided sign-flip tests. For those four benchmarks, the initial random seed was 20261204, with deterministic offsets for participant and fold. The additional unfrozen EEGNet comparison used the same bootstrap and exact paired-test procedures, with its single comparison reported separately without multiplicity adjustment.
+
+\twocolumn[{%
+\begin{minipage}{\textwidth}
+\section{Participant-level accuracy}
+\label{sec:participant_accuracy}
+Table~\ref{tab:participant_accuracy} consolidates the individual accuracies for the representative comparisons.
+
+\begin{table}[H]
+\centering\small
+\caption{Participant-level out-of-fold accuracy (\%).}
+\label{tab:participant_accuracy}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{8}{r}@{}}
+\toprule
+Participant & \CAMBER & \shortstack{Interaction\\concat.} & \shortstack{EEGNet\\fusion} & \shortstack{No\\Anchor} & \shortstack{FBCSP\\EEG} & \shortstack{FBCSP\\MEG} & \shortstack{FBCSP\\fusion} & Transformer \\
+\midrule
+P01 & 88.67 & 85.33 & 68.00 & 67.33 & 80.67 & 78.67 & 80.00 & 68.67 \\
+P02 & 89.33 & 86.00 & 68.00 & 62.00 & 74.67 & 78.00 & 78.00 & 67.33 \\
+P03 & 89.33 & 88.00 & 68.00 & 62.67 & 79.33 & 76.00 & 74.67 & 66.67 \\
+P04 & 67.33 & 66.67 & 51.33 & 46.67 & 53.33 & 53.33 & 53.33 & 54.00 \\
+P05 & 64.00 & 61.33 & 51.33 & 41.33 & 49.33 & 52.00 & 51.33 & 52.00 \\
+P06 & 77.33 & 74.00 & 58.00 & 55.33 & 62.00 & 58.00 & 57.33 & 57.33 \\
+P07 & 76.67 & 70.00 & 65.33 & 52.00 & 64.00 & 60.67 & 62.67 & 58.67 \\
+P08 & 71.33 & 66.67 & 56.67 & 46.00 & 58.00 & 60.67 & 58.00 & 56.00 \\
+P09 & 72.67 & 72.67 & 63.33 & 54.00 & 64.00 & 61.33 & 63.33 & 63.33 \\
+P10 & 74.00 & 72.67 & 59.33 & 56.67 & 61.33 & 57.33 & 60.00 & 61.33 \\
+P11 & 72.67 & 68.67 & 56.00 & 48.00 & 58.00 & 52.00 & 55.33 & 55.33 \\
+P12 & 73.33 & 74.67 & 63.33 & 52.00 & 63.33 & 64.67 & 63.33 & 59.33 \\
+\midrule
+Mean & 76.39 & 73.89 & 60.72 & 53.67 & 64.00 & 62.72 & 63.11 & 60.00 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+Each participant contributes 150 out-of-fold predictions. Interaction concat.\ denotes the matched interaction-concatenation control; EEGNet fusion denotes broadband frozen-feature concatenation; No Anchor denotes the independently retrained structured route. Means are calculated from the unrounded participant accuracies.
+\end{minipage}
+\end{table}
+\end{minipage}
+\vspace{1em}
+}]

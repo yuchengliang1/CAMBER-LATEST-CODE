@@ -1,0 +1,109 @@
+{
+  "status": "PASS",
+  "n_subjects": 12,
+  "n_test_trials_per_method": 1800,
+  "bootstrap": "10000 participant resamples, percentile interval, seed 20261025",
+  "test": "exact paired sign-flip, Holm within the 4 additional comparisons",
+  "results": [
+    {
+      "method": "CAMBER",
+      "mean_accuracy_pct": 76.38888888888889,
+      "accuracy_ci95": [
+        72.0,
+        81.16805555555555
+      ],
+      "mean_delta_pp": 0.0,
+      "paired_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "p_exact": 1.0,
+      "participant_macro_f1": 0.7638398314277969,
+      "selected_counts": {}
+    },
+    {
+      "method": "fbcsp_eeg",
+      "mean_accuracy_pct": 64.00000000000001,
+      "accuracy_ci95": [
+        58.94444444444445,
+        69.44444444444444
+      ],
+      "mean_delta_pp": 12.388888888888893,
+      "paired_ci95_pp": [
+        10.944444444444448,
+        13.722222222222223
+      ],
+      "p_exact": 0.00048828125,
+      "participant_macro_f1": 0.6401984757353066,
+      "selected_counts": {
+        "6": 11,
+        "12": 32,
+        "24": 17
+      },
+      "p_holm_additional_family": 0.001953125
+    },
+    {
+      "method": "fbcsp_meg",
+      "mean_accuracy_pct": 62.72222222222223,
+      "accuracy_ci95": [
+        57.72222222222222,
+        68.27777777777777
+      ],
+      "mean_delta_pp": 13.666666666666671,
+      "paired_ci95_pp": [
+        11.722222222222227,
+        15.722222222222223
+      ],
+      "p_exact": 0.00048828125,
+      "participant_macro_f1": 0.6271968883057184,
+      "selected_counts": {
+        "6": 11,
+        "12": 23,
+        "24": 26
+      },
+      "p_holm_additional_family": 0.001953125
+    },
+    {
+      "method": "fbcsp",
+      "mean_accuracy_pct": 63.111111111111114,
+      "accuracy_ci95": [
+        58.22222222222223,
+        68.61111111111111
+      ],
+      "mean_delta_pp": 13.277777777777779,
+      "paired_ci95_pp": [
+        11.611111111111109,
+        15.111111111111107
+      ],
+      "p_exact": 0.00048828125,
+      "participant_macro_f1": 0.6303033874690597,
+      "selected_counts": {
+        "6": 10,
+        "12": 19,
+        "24": 31
+      },
+      "p_holm_additional_family": 0.001953125
+    },
+    {
+      "method": "transformer",
+      "mean_accuracy_pct": 60.00000000000001,
+      "accuracy_ci95": [
+        57.055555555555564,
+        63.11111111111111
+      ],
+      "mean_delta_pp": 16.388888888888893,
+      "paired_ci95_pp": [
+        14.111111111111112,
+        18.722222222222225
+      ],
+      "p_exact": 0.00048828125,
+      "participant_macro_f1": 0.5999661957991331,
+      "selected_counts": {
+        "10": 19,
+        "30": 24,
+        "60": 17
+      },
+      "p_holm_additional_family": 0.001953125
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+participant_id,group,method,accuracy_pct
+29101,CAMBER,CAMBER,88.666667
+29101,EEGNet,Broad EEG,66.666667
+29101,EEGNet,Broad MEG,65.333333
+29101,EEGNet,Broad decision fusion,67.333333
+29101,EEGNet,Broad feature fusion,68.000000
+29101,EEGNet,Band EEG,70.000000
+29101,EEGNet,Band MEG,66.000000
+29101,EEGNet,Band decision fusion,66.666667
+29101,EEGNet,Band feature fusion,68.000000
+29101,Control,Interaction concatenation,85.333333
+29101,Control,No paths / controller,85.333333
+29101,Control,Uniform temporal weights,90.000000
+29101,Control,Equal branch weights,83.333333
+29101,Control,Fixed Anchor mixing,68.000000
+29101,Control,Static temporal weights,83.333333
+29101,Control,Static branch weights,83.333333
+29101,Control,Static temporal and branch weights,72.666667
+29101,Control,"No Anchor, trained from scratch",67.333333
+29102,CAMBER,CAMBER,89.333333
+29102,EEGNet,Broad EEG,65.333333
+29102,EEGNet,Broad MEG,66.666667
+29102,EEGNet,Broad decision fusion,65.333333
+29102,EEGNet,Broad feature fusion,68.000000
+29102,EEGNet,Band EEG,68.666667
+29102,EEGNet,Band MEG,66.666667
+29102,EEGNet,Band decision fusion,66.666667
+29102,EEGNet,Band feature fusion,68.000000
+29102,Control,Interaction concatenation,86.000000
+29102,Control,No paths / controller,81.333333
+29102,Control,Uniform temporal weights,85.333333
+29102,Control,Equal branch weights,82.666667
+29102,Control,Fixed Anchor mixing,66.000000
+29102,Control,Static temporal weights,78.666667
+29102,Control,Static branch weights,82.000000
+29102,Control,Static temporal and branch weights,74.000000
+29102,Control,"No Anchor, trained from scratch",62.000000
+29103,CAMBER,CAMBER,89.333333
+29103,EEGNet,Broad EEG,67.333333
+29103,EEGNet,Broad MEG,67.333333
+29103,EEGNet,Broad decision fusion,67.333333
+29103,EEGNet,Broad feature fusion,68.000000
+29103,EEGNet,Band EEG,67.333333
+29103,EEGNet,Band MEG,68.000000
+29103,EEGNet,Band decision fusion,68.000000
+29103,EEGNet,Band feature fusion,66.666667
+29103,Control,Interaction concatenation,88.000000
+29103,Control,No paths / controller,84.666667
+29103,Control,Uniform temporal weights,88.000000
+29103,Control,Equal branch weights,84.666667
+29103,Control,Fixed Anchor mixing,68.000000
+29103,Control,Static temporal weights,75.333333
+29103,Control,Static branch weights,83.333333
+29103,Control,Static temporal and branch weights,74.000000
+29103,Control,"No Anchor, trained from scratch",62.666667
+29104,CAMBER,CAMBER,67.333333
+29104,EEGNet,Broad EEG,54.000000
+29104,EEGNet,Broad MEG,54.666667
+29104,EEGNet,Broad decision fusion,56.666667
+29104,EEGNet,Broad feature fusion,51.333333
+29104,EEGNet,Band EEG,54.000000
+29104,EEGNet,Band MEG,51.333333
+29104,EEGNet,Band decision fusion,53.333333
+29104,EEGNet,Band feature fusion,47.333333
+29104,Control,Interaction concatenation,66.666667
+29104,Control,No paths / controller,67.333333
+29104,Control,Uniform temporal weights,66.666667
+29104,Control,Equal branch weights,59.333333
+29104,Control,Fixed Anchor mixing,58.000000
+29104,Control,Static temporal weights,62.000000
+29104,Control,Static branch weights,59.333333
+29104,Control,Static temporal and branch weights,57.333333
+29104,Control,"No Anchor, trained from scratch",46.666667
+29105,CAMBER,CAMBER,64.000000
+29105,EEGNet,Broad EEG,52.000000
+29105,EEGNet,Broad MEG,48.000000
+29105,EEGNet,Broad decision fusion,50.666667
+29105,EEGNet,Broad feature fusion,51.333333
+29105,EEGNet,Band EEG,49.333333
+29105,EEGNet,Band MEG,48.666667
+29105,EEGNet,Band decision fusion,50.000000
+29105,EEGNet,Band feature fusion,49.333333
+29105,Control,Interaction concatenation,61.333333
+29105,Control,No paths / controller,64.000000
+29105,Control,Uniform temporal weights,63.333333
+29105,Control,Equal branch weights,61.333333
+29105,Control,Fixed Anchor mixing,52.666667
+29105,Control,Static temporal weights,62.666667
+29105,Control,Static branch weights,64.000000
+29105,Control,Static temporal and branch weights,60.000000
+29105,Control,"No Anchor, trained from scratch",41.333333
+29106,CAMBER,CAMBER,77.333333
+29106,EEGNet,Broad EEG,58.666667
+29106,EEGNet,Broad MEG,62.000000
+29106,EEGNet,Broad decision fusion,62.000000
+29106,EEGNet,Broad feature fusion,58.000000
+29106,EEGNet,Band EEG,59.333333
+29106,EEGNet,Band MEG,60.666667
+29106,EEGNet,Band decision fusion,58.666667
+29106,EEGNet,Band feature fusion,57.333333
+29106,Control,Interaction concatenation,74.000000
+29106,Control,No paths / controller,68.000000
+29106,Control,Uniform temporal weights,72.000000
+29106,Control,Equal branch weights,65.333333
+29106,Control,Fixed Anchor mixing,56.000000
+29106,Control,Static temporal weights,65.333333
+29106,Control,Static branch weights,63.333333
+29106,Control,Static temporal and branch weights,64.000000
+29106,Control,"No Anchor, trained from scratch",55.333333
+29107,CAMBER,CAMBER,76.666667
+29107,EEGNet,Broad EEG,64.666667
+29107,EEGNet,Broad MEG,63.333333
+29107,EEGNet,Broad decision fusion,65.333333
+29107,EEGNet,Broad feature fusion,65.333333
+29107,EEGNet,Band EEG,62.666667
+29107,EEGNet,Band MEG,60.666667
+29107,EEGNet,Band decision fusion,64.000000
+29107,EEGNet,Band feature fusion,64.000000
+29107,Control,Interaction concatenation,70.000000
+29107,Control,No paths / controller,74.000000
+29107,Control,Uniform temporal weights,78.000000
+29107,Control,Equal branch weights,71.333333
+29107,Control,Fixed Anchor mixing,60.666667
+29107,Control,Static temporal weights,70.000000
+29107,Control,Static branch weights,74.666667
+29107,Control,Static temporal and branch weights,65.333333
+29107,Control,"No Anchor, trained from scratch",52.000000
+29108,CAMBER,CAMBER,71.333333
+29108,EEGNet,Broad EEG,58.000000
+29108,EEGNet,Broad MEG,56.666667
+29108,EEGNet,Broad decision fusion,60.000000
+29108,EEGNet,Broad feature fusion,56.666667
+29108,EEGNet,Band EEG,58.666667
+29108,EEGNet,Band MEG,55.333333
+29108,EEGNet,Band decision fusion,58.000000
+29108,EEGNet,Band feature fusion,56.666667
+29108,Control,Interaction concatenation,66.666667
+29108,Control,No paths / controller,65.333333
+29108,Control,Uniform temporal weights,68.666667
+29108,Control,Equal branch weights,64.666667
+29108,Control,Fixed Anchor mixing,58.000000
+29108,Control,Static temporal weights,66.666667
+29108,Control,Static branch weights,65.333333
+29108,Control,Static temporal and branch weights,62.000000
+29108,Control,"No Anchor, trained from scratch",46.000000
+29109,CAMBER,CAMBER,72.666667
+29109,EEGNet,Broad EEG,62.666667
+29109,EEGNet,Broad MEG,62.666667
+29109,EEGNet,Broad decision fusion,61.333333
+29109,EEGNet,Broad feature fusion,63.333333
+29109,EEGNet,Band EEG,60.666667
+29109,EEGNet,Band MEG,59.333333
+29109,EEGNet,Band decision fusion,60.666667
+29109,EEGNet,Band feature fusion,60.000000
+29109,Control,Interaction concatenation,72.666667
+29109,Control,No paths / controller,70.666667
+29109,Control,Uniform temporal weights,71.333333
+29109,Control,Equal branch weights,70.000000
+29109,Control,Fixed Anchor mixing,60.666667
+29109,Control,Static temporal weights,64.666667
+29109,Control,Static branch weights,70.000000
+29109,Control,Static temporal and branch weights,61.333333
+29109,Control,"No Anchor, trained from scratch",54.000000
+29110,CAMBER,CAMBER,74.000000
+29110,EEGNet,Broad EEG,58.666667
+29110,EEGNet,Broad MEG,60.666667
+29110,EEGNet,Broad decision fusion,60.666667
+29110,EEGNet,Broad feature fusion,59.333333
+29110,EEGNet,Band EEG,62.666667
+29110,EEGNet,Band MEG,62.666667
+29110,EEGNet,Band decision fusion,63.333333
+29110,EEGNet,Band feature fusion,64.000000
+29110,Control,Interaction concatenation,72.666667
+29110,Control,No paths / controller,72.000000
+29110,Control,Uniform temporal weights,74.000000
+29110,Control,Equal branch weights,65.333333
+29110,Control,Fixed Anchor mixing,60.666667
+29110,Control,Static temporal weights,66.000000
+29110,Control,Static branch weights,64.000000
+29110,Control,Static temporal and branch weights,64.000000
+29110,Control,"No Anchor, trained from scratch",56.666667
+29111,CAMBER,CAMBER,72.666667
+29111,EEGNet,Broad EEG,56.000000
+29111,EEGNet,Broad MEG,56.666667
+29111,EEGNet,Broad decision fusion,58.666667
+29111,EEGNet,Broad feature fusion,56.000000
+29111,EEGNet,Band EEG,55.333333
+29111,EEGNet,Band MEG,56.000000
+29111,EEGNet,Band decision fusion,59.333333
+29111,EEGNet,Band feature fusion,56.666667
+29111,Control,Interaction concatenation,68.666667
+29111,Control,No paths / controller,70.666667
+29111,Control,Uniform temporal weights,73.333333
+29111,Control,Equal branch weights,65.333333
+29111,Control,Fixed Anchor mixing,54.000000
+29111,Control,Static temporal weights,62.666667
+29111,Control,Static branch weights,68.000000
+29111,Control,Static temporal and branch weights,63.333333
+29111,Control,"No Anchor, trained from scratch",48.000000
+29112,CAMBER,CAMBER,73.333333
+29112,EEGNet,Broad EEG,62.000000
+29112,EEGNet,Broad MEG,58.000000
+29112,EEGNet,Broad decision fusion,60.000000
+29112,EEGNet,Broad feature fusion,63.333333
+29112,EEGNet,Band EEG,60.666667
+29112,EEGNet,Band MEG,59.333333
+29112,EEGNet,Band decision fusion,61.333333
+29112,EEGNet,Band feature fusion,60.000000
+29112,Control,Interaction concatenation,74.666667
+29112,Control,No paths / controller,70.000000
+29112,Control,Uniform temporal weights,72.000000
+29112,Control,Equal branch weights,68.666667
+29112,Control,Fixed Anchor mixing,59.333333
+29112,Control,Static temporal weights,67.333333
+29112,Control,Static branch weights,68.666667
+29112,Control,Static temporal and branch weights,64.000000
+29112,Control,"No Anchor, trained from scratch",52.000000

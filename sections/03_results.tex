@@ -1,0 +1,231 @@
+\section{Results}
+\label{sec:results}
+We first compare unimodal, conventional-fusion, and cross-attention benchmarks from the EEGNet, FBCSP--LDA, and bidirectional Transformer families. Matched retrained controls then examine explicit interactions, adaptive branch weighting, and complementary Anchor--structured coupling. Parameter sensitivity, shared-error recovery, weight distributions, and frozen-model interventions complete the assessment of adaptive fusion.
+
+\subsection{Unimodal decoding and conventional fusion}
+Under the fixed main configuration, \CAMBER\ achieved 76.39\% mean held-out-block accuracy across the 12 participants (95\% participant-bootstrap interval: 72.00--81.17\%; Fig.~\ref{fig:absolute_accuracy}). Its pooled macro-recall was 76.39\% and macro-F1 was 0.7638. Recalls were 75.17\% for left-hand imagery, 78.50\% for right-hand imagery, and 75.50\% for both-feet imagery. All 60 outer folds contributed their prescribed test block, yielding 1800 out-of-fold predictions. The inference unit for confidence intervals and paired tests is the participant, not the trial or fold.
+
+The broadband unimodal EEGNet references reached 60.50\% with EEG and 60.17\% with MEG. Averaging their probabilities or concatenating their frozen features gave 61.28\% and 60.72\%, respectively (Table~\ref{tab:baselines}). The band-restricted variants showed a similar pattern, with accuracies between 59.56\% and 60.83\%. The direct EEG and MEG variants using the direct-branch spatial extractors reached 36.72\% and 42.06\%, respectively (Table~\ref{tab:ablation}).
+
+\CAMBER\ exceeded broadband EEGNet feature fusion by 15.67 percentage points (pp, paired 95\% interval: 13.33--18.06). Its mean paired advantage across the eight original EEGNet comparisons ranged from 15.11 to 16.83~pp (Table~\ref{tab:baselines}). All eight comparisons had Holm-adjusted $p=0.0039$ within the EEGNet family. Figure~\ref{fig:absolute_accuracy} contrasts absolute accuracies with participant-paired differences for representative external benchmarks.
+
+% BEGIN_TABLE: baselines
+\begin{table}[tbp]
+\centering\small
+\caption{Mean held-out-block accuracy for the external decoding and fusion benchmarks. Full CAMBER is shown for comparison.}
+\label{tab:baselines}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Method & Acc. (\%) & 95\% CI \\
+\midrule
+\textbf{\CAMBER\ (reference)} & 76.39 & $[72.00, 81.17]$ \\
+\addlinespace
+\multicolumn{3}{@{}l@{}}{\textbf{Unimodal baselines}}\\
+Broadband EEGNet: EEG & 60.50 & $[57.72, 63.17]$ \\
+Broadband EEGNet: MEG & 60.17 & $[57.00, 63.11]$ \\
+Band EEGNet: EEG & 60.78 & $[57.44, 64.17]$ \\
+Band EEGNet: MEG & 59.56 & $[56.33, 62.78]$ \\
+FBCSP--LDA: EEG & 64.00 & $[58.94, 69.44]$ \\
+FBCSP--LDA: MEG & 62.72 & $[57.72, 68.28]$ \\
+\addlinespace
+\multicolumn{3}{@{}l@{}}{\textbf{Conventional fusion}}\\
+Broadband EEGNet: decision fusion & 61.28 & $[58.56, 63.72]$ \\
+Broadband EEGNet: feature fusion & 60.72 & $[57.33, 64.00]$ \\
+Band EEGNet: decision fusion & 60.83 & $[57.78, 63.67]$ \\
+Band EEGNet: feature fusion & 59.83 & $[56.11, 63.44]$ \\
+\addlinespace
+\multicolumn{3}{@{}l@{}}{\textbf{Additional multimodal benchmarks}}\\
+Bimodal FBCSP--LDA fusion & 63.11 & $[58.22, 68.61]$ \\
+Bidirectional cross-modal Transformer & 60.00 & $[57.06, 63.11]$ \\
+EEGNet fusion: 40+120 epochs, unfrozen & 61.39 & $[57.83, 64.83]$ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+All rows use the same participant-specific outer blocks and task labels. The original EEGNet feature-fusion rows use frozen unimodal features; the 40+120-epoch control unfreezes both encoders and uses 8--13 and 18--30~Hz inputs. The eight original EEGNet comparisons with \CAMBER\ have Holm-adjusted $p=0.0039$ within that family. The four FBCSP--LDA and Transformer comparisons have Holm-adjusted $p=0.00195$ within a separate family. The added unfrozen EEGNet comparison is reported separately with an unadjusted exact paired test. These comparisons use different architectures and feature extraction.
+\end{minipage}
+\end{table}
+% END_TABLE: baselines
+
+FBCSP--LDA achieved 64.00\% with EEG, 62.72\% with MEG, and 63.11\% with bimodal feature fusion (Table~\ref{tab:baselines}). Fusion accuracy therefore fell between the two unimodal results. The bidirectional cross-modal Transformer achieved 60.00\%. The paired advantages of \CAMBER\ were 12.39~pp over FBCSP--EEG (95\% interval: 10.94--13.72), 13.67~pp over FBCSP--MEG (11.72--15.72), 13.28~pp over FBCSP fusion (11.61--15.11), and 16.39~pp over the Transformer (14.11--18.72). All four comparisons had Holm-adjusted $p=0.00195$ within the additional-benchmark family. These results extend the comparison to data-adaptive spatial filters and directional cross-attention (Fig.~\ref{fig:absolute_accuracy} and Table~\ref{tab:baselines}). Participant-level accuracies are provided in Table~\ref{tab:participant_accuracy}.
+
+The additional EEGNet feature-fusion control used matched 8--13 and 18--30~Hz inputs, 40 epochs of separate pretraining, and 120 epochs of joint fine-tuning with both encoders unfrozen. It achieved 61.39\% accuracy (95\% participant-bootstrap interval: 57.83--64.83\%). The paired advantage of \CAMBER\ was 15.00~pp (95\% interval: 13.00--17.22; exact unadjusted $p=0.000488$). Thus, the accuracy advantage persisted in this control with matched frequency bands and stage-wise epoch counts; implementation details are given in \ref{sec:baseline_implementation}.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure_absolute_accuracy.pdf}
+\caption{Representative external decoding and fusion benchmarks. (a) Absolute held-out-block accuracy for seven external benchmarks and CAMBER. (b) CAMBER minus each corresponding benchmark, paired within participant; CAMBER is the reference rather than a comparator. Open circles indicate individual participants ($n=12$), diamonds indicate means, and horizontal bars denote unadjusted 95\% participant-bootstrap confidence intervals. The same participant ordering is used for the small vertical offsets in both panels. Positive paired differences favor CAMBER. Full external-benchmark results and family-wise tests are reported in Table~\ref{tab:baselines}.}
+\label{fig:absolute_accuracy}
+\end{figure*}
+
+\subsection{Explicit interactions and trial-dependent aggregation}
+Replacing the product/difference interaction inputs with modality-feature concatenation while retaining the surrounding architecture reduced accuracy to 73.89\% (Fig.~\ref{fig:performance} and Table~\ref{tab:ablation}). The full model's paired advantage was 2.50~pp (95\% interval: 1.33--3.72; $p_{\mathrm{Holm}}=0.0098$). It was more accurate in 10 of 12 participants, tied in one, and less accurate in one. Relative to the matched control, its recall was higher by 2.83, 3.67, and 1.00~pp for left-hand, right-hand, and both-feet imagery, respectively. Joint removal of the directional paths and controller yielded 72.78\%, a 3.61~pp decrease ($p_{\mathrm{Holm}}=0.0059$).
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure_3_performance.pdf}
+\caption{Participant-level paired accuracy differences for the nine retrained internal controls in Table~\ref{tab:ablation}: two interaction controls and seven aggregation controls, in the same order as the table. Open circles indicate individual participants ($n=12$), diamonds indicate mean paired differences, and horizontal bars indicate unadjusted participant-bootstrap 95\% confidence intervals. Positive values favor CAMBER over the named control. Holm-adjusted tests and the separate component evaluations are reported in Table~\ref{tab:ablation}.}
+\label{fig:performance}
+\end{figure*}
+
+Among the aggregation controls, equal branch weights and fixed Anchor mixing reduced accuracy to 70.17\% and 60.17\%, respectively. Learning a single temporal or branch policy shared by all trials gave 68.72\% and 70.50\%, respectively, and using both static policies gave 65.17\%. Uniform temporal pooling gave 75.22\%, corresponding to a smaller paired difference of 1.17~pp (unadjusted participant-bootstrap 95\% interval: 0.17--2.33~pp, $p_{\mathrm{Holm}}=0.0898$). The full-model advantage over uniform temporal pooling was not significant after Holm correction. These controls indicate that the supported trial-dependent gains arise primarily from branch selection and route mixing, with limited evidence for an additional contribution from dynamic temporal weighting within the 4-s interval.
+
+Retraining the structured route from scratch without the Anchor contribution gave 53.67\%, the largest decrease among the nine controls (22.72~pp, Fig.~\ref{fig:performance}). The saved pretrained Anchor alone reached 61.11\%, and the full model exceeded it by 15.28~pp. Additional component evaluations are reported in Table~\ref{tab:ablation}.
+
+The gain over broadband EEGNet feature fusion ranged from 9.33 to 21.33~pp across all 12 participants. Relative to matched concatenation, the paired differences ranged from $-1.33$ to $+6.67$~pp, including one tie.
+
+Figure~\ref{fig:compact_confusion} resolves class-level performance for representative models. Full-model recall was relatively balanced across the three imagery tasks, ranging from 75.17\% to 78.50\%. Equal branch weights primarily reduced left-hand imagery recall, from 75.17\% to 66.67\%. Class-level differences were not tested separately.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure_compact_confusion.pdf}
+\caption{Class-normalized held-out-block confusion matrices for (a) CAMBER, (b) the equal-branch-weight control, and (c) broadband EEGNet feature fusion. Rows denote true imagery classes and columns denote predicted classes: left hand (0), right hand (1), and both feet (2). Values indicate percentages within each true class under a shared color scale across all 1,800 out-of-fold predictions.}
+\label{fig:compact_confusion}
+\end{figure*}
+
+% BEGIN_TABLE: ablation
+\begin{table*}[tbp]
+\centering\small
+\caption{Retrained controls and component evaluations.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Control & Acc. (\%) & \CAMBER\ gain [95\% CI] (pp) & $p_{\mathrm{Holm}}$ \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{Interaction controls}}\\
+Interaction-concatenation replacement & 73.89 & 2.50 $[1.33, 3.72]$ & 0.0098 \\
+w/o directional paths/controller & 72.78 & 3.61 $[2.11, 5.28]$ & 0.0059 \\
+\addlinespace
+\multicolumn{4}{@{}l@{}}{\textbf{Aggregation controls}}\\
+Uniform temporal weights & 75.22 & 1.17 $[0.17, 2.33]$ & 0.0898 \\
+Equal branch weights & 70.17 & 6.22 $[4.89, 7.72]$ & 0.0044 \\
+Fixed Anchor mixing & 60.17 & 16.22 $[13.72, 18.78]$ & 0.0044 \\
+Learned static temporal weights & 68.72 & 7.67 $[5.78, 9.61]$ & 0.0044 \\
+Learned static branch weights & 70.50 & 5.89 $[3.94, 8.00]$ & 0.0044 \\
+Learned static weights: both & 65.17 & 11.22 $[9.33, 13.06]$ & 0.0044 \\
+w/o Anchor (retrained) & 53.67 & 22.72 $[21.06, 24.39]$ & 0.0044 \\
+\addlinespace
+\multicolumn{4}{@{}l@{}}{\textbf{Component evaluations}}\\
+Evaluation & Acc. (\%) & \multicolumn{2}{c}{95\% CI for accuracy (\%)} \\
+Direct EEG variant & 36.72 & \multicolumn{2}{c}{$[34.78,38.61]$} \\
+Direct MEG variant & 42.06 & \multicolumn{2}{c}{$[39.78,44.06]$} \\
+Saved pretrained Anchor alone & 61.11 & \multicolumn{2}{c}{$[58.72,63.44]$} \\
+Post hoc structured component & 48.67 & \multicolumn{2}{c}{$[45.28,52.17]$} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+\CAMBER\ accuracy is 76.39\%. The nine comparisons form one Holm family. Intervals in the control rows are pointwise paired participant-bootstrap intervals; component rows report accuracy intervals. Path/controller removal is a joint ablation. The direct EEG, direct MEG, and no-Anchor variants were independently trained; the no-Anchor accuracy interval is $[49.61,58.00]\%$. The saved Anchor and post hoc structured component were extracted from the trained \CAMBER\ model. Because the structured component is jointly trained within the mixture alongside the frozen Anchor, its post hoc standalone accuracy reflects a coupled sub-module rather than an independently calibrated classifier.
+\end{minipage}
+\end{table*}
+% END_TABLE: ablation
+
+\paragraph{Weight distributions on held-out trials.}
+The largest branch weight had a median of 98.5\% across trials. Within the same participant and held-out block, 19{,}980 of 26{,}100 distinct trial pairs (76.6\%) had different dominant branches (Fig.~\ref{fig:adaptive_weights}(a)). Each branch had the largest weight on 24.0--26.0\% of all trials, and all four branches had the largest weight on at least one trial for each participant. Mean temporal weights across the 32 branch--window combinations ranged from 11.3\% to 13.5\%, close to the uniform value of 12.5\%. The median of the within-trial peak weights ranged from 17.7\% for the paired-interaction branch to 37.4\% for the direct MEG branch (Fig.~\ref{fig:adaptive_weights}(b)).
+
+Each expert had the greater weight in at least one window in 1{,}710 of the 1{,}800 trials (95.0\%). In the remaining 90 trials, the product expert had the greater weight in all eight windows (Fig.~\ref{fig:adaptive_weights}(c)).
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure_adaptive_weights.pdf}
+\caption{Trial-dependent weights from the 1,800 outer-test trials. (a) Each row gives the dominant branch of a distinct trial from the same participant and held-out block, conditional on the reference trial's dominant branch. Outlined cells indicate the same dominant branch in both trials. Paired and Bidir.\ denote the paired-interaction and bidirectional-fusion branches. The box shows the distribution of the largest branch weight across trials on a separate scale, with whiskers marking the 5th and 95th percentiles. (b) The heatmap shows mean temporal weights $\alpha_{t,r}(X)$ by window. The bars show the median across trials of the largest temporal weight within each branch. The uniform value is 12.5\%. (c) Distribution of the number of windows per trial in which the product expert had the greater weight ($w_{p,t}>0.5$).}
+\label{fig:adaptive_weights}
+\end{figure*}
+
+\subsection{Parameter sensitivity}
+\label{sec:parameter_results}
+Table~\ref{tab:sensitivity} summarizes single-factor sensitivity. Dropout 0.15 had the highest observed outer-test accuracy (77.67\%; +1.28~pp relative to the fixed main configuration), but none of the eight comparisons passed Holm correction ($p_{\mathrm{Holm}}=0.4063$ for dropout 0.15).
+
+In the nested cross-validation analysis, parameter selection used only pooled inner-validation predictions, followed by refitting on the outer development partition. This procedure achieved 76.83\% accuracy versus 76.39\% for the fixed configuration (paired difference 0.44~pp, 95\% interval $[-1.00,1.67]$; exact $p=0.6152$), with no significant difference. The main configuration was fixed in advance rather than selected from the outer-test results in Table~\ref{tab:sensitivity}; the higher descriptive accuracy at dropout 0.15 did not change that configuration. Separately, individual $\pm20\%$ perturbations of the three gating scales yielded 76.22--76.72\% accuracy. These robustness analyses did not replace the fixed main configuration.
+
+% BEGIN_TABLE: sensitivity
+\begin{table*}[tp]
+\centering\small
+\caption{Descriptive single-factor parameter sensitivity.}
+\label{tab:sensitivity}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule
+Setting & Acc. (\%) & $\Delta$ (pp) & 95\% CI for $\Delta$ \\
+\midrule
+Fixed main configuration & 76.39 & $+0.00$ & $[0.00, 0.00]$ \\
+Learning rate 0.006 & 75.56 & $-0.83$ & $[-2.17, 0.39]$ \\
+Learning rate 0.018 & 77.33 & $+0.94$ & $[0.00, 1.94]$ \\
+80 epochs & 76.33 & $-0.06$ & $[-1.00, 0.83]$ \\
+160 epochs & 76.50 & $+0.11$ & $[-0.56, 0.83]$ \\
+Dropout 0.15 & 77.67 & $+1.28$ & $[0.28, 2.39]$ \\
+Dropout 0.30 & 75.50 & $-0.89$ & $[-1.89, 0.17]$ \\
+Weight decay 0.0003 & 76.78 & $+0.39$ & $[-0.83, 1.61]$ \\
+Weight decay 0.03 & 77.39 & $+1.00$ & $[0.11, 2.11]$ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Only the named factor changes. Differences are setting minus fixed configuration. Intervals are unadjusted participant-bootstrap intervals; none of the eight adjusted tests passed Holm correction.
+\end{minipage}
+\end{table*}
+% END_TABLE: sensitivity
+
+\subsection{Trial-level prediction complementarity}
+Mean accuracy does not show whether classifiers succeed on the same trials. Paired out-of-fold predictions (Fig.~\ref{fig:complementarity}) show that \CAMBER\ corrected 253 of 530 trials misclassified by both broadband EEGNet unimodal models. It also had more exclusive correct predictions than broadband EEGNet frozen-feature fusion (383 versus 101 trials) and the matched interaction-concatenation replacement (91 versus 46 trials). The corresponding paired tables contained 992 and 1284 jointly correct trials and 324 and 379 jointly incorrect trials, respectively. Taken together, these paired predictions show that \CAMBER\ recovered nearly half of the errors shared by the two unimodal models and yielded more \CAMBER-only than comparator-only correct predictions in both fusion comparisons, with a smaller difference against the interaction-concatenation control.
+
+Within the same model family, the direct unimodal variants were less accurate (36.72\% for EEG and 42.06\% for MEG); the full model corrected 511 of the 761 errors shared by both.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure_6_complementarity.pdf}
+\caption{Trial-level prediction complementarity across held-out predictions from 12 participants. Panel (a) shows how often \CAMBER\ was correct among trials misclassified by both broadband EEGNet unimodal models; segment labels give the number and percentage of this shared-error subset. Panels (b) and (c) show paired correctness matrices for \CAMBER\ versus broadband EEGNet feature fusion and the interaction-concatenation control, respectively. Rows indicate \CAMBER\ correctness and columns indicate comparator correctness; each cell gives the number and percentage of all paired held-out trials. Pale blue marks trials only \CAMBER\ classified correctly, pale orange trials only the comparator classified correctly, and gray agreement. Net gain below each matrix is the difference between the two discordant-cell counts, expressed as trials and percentage points of the paired comparison. These pooled trial counts are descriptive; trials are not treated as independent participants.}
+\label{fig:complementarity}
+\end{figure*}
+
+\subsection{Frozen-model interventions}
+Frozen-model interventions tested whether predictions depend on the correspondence between selection signals and content (Table~\ref{tab:interventions} and Fig.~\ref{fig:frozen_interventions}). Reassigning controller and branch-marker selection states across class-matched trials lowered accuracy from 76.39\% to 62.72\%, a 13.66~pp decrease (95\% interval: 11.42--16.12; $p_{\mathrm{Holm}}=0.0039$). Controller-only and branch-only reassignment yielded 69.35\% and 63.86\%, respectively. Within-trial permutations of paired MEG or EEG time-window tokens had smaller effects (74.09\% and 74.96\%). Joint token permutation without weight realignment gave 74.34\%; permuting the corresponding weights together restored 76.39\% exactly. Branch-marker reassignment brought performance closer to the saved pretrained Anchor alone (61.11\%), consistent with a loss of coordinated refinement above the global reference. We interpret these results as evidence of gating--representation coupling: the fitted routing weights work jointly with the composition and scales of the branch features. The interventions establish a computational dependence within the fitted decoder, rather than a neurophysiological mechanism.
+
+\begin{figure*}[tbp]
+\raggedright
+\includegraphics[width=\linewidth]{figures/figure_frozen_interventions.pdf}
+\caption{Frozen-model interventions on held-out trials across 12 participants (100 repeats per condition). (a) Mean accuracy decrease relative to unmodified CAMBER (76.39\%), grouped into selection-state reassignments across class-matched trials within the same block, within-trial paired-token permutations, and the joint realignment negative control. (b) Corresponding cross-entropy relative to the unmodified baseline (dashed line, 0.9155). Exact values and Holm-adjusted tests are listed in Table~\ref{tab:interventions}.}
+\label{fig:frozen_interventions}
+\end{figure*}
+
+% BEGIN_TABLE: interventions
+\begin{table*}[!t]
+\centering\small
+\caption{Frozen-model interventions on held-out trials.}
+\label{tab:interventions}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Condition & Acc. (\%) & Decrease (pp) & Cross-entropy \\
+\midrule
+Unmodified prediction & 76.39 & 0.00 & 0.9155 \\
+Selection-state reassignment & 62.72 & 13.66 & 1.4740 \\
+Controller-state reassignment & 69.35 & 7.04 & 1.2010 \\
+Branch-marker reassignment & 63.86 & 12.52 & 1.4197 \\
+MEG paired-token permutation & 74.09 & 2.30 & 1.0174 \\
+EEG paired-token permutation & 74.96 & 1.43 & 0.9720 \\
+Joint paired tokens, unaligned & 74.34 & 2.05 & 1.0086 \\
+Selection and MEG paired tokens & 62.61 & 13.78 & 1.4771 \\
+Joint realignment control & 76.39 & 0.00 & 0.9155 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+Means are computed over 12 participant means after 100 repeats. Selection donors are matched within held-out block and task class; paired-token permutations are within trial. All seven disruptive accuracy conditions had Holm-adjusted $p=0.0039$ among eight comparisons; the realignment control had $p=1$.
+\end{minipage}
+\end{table*}
+% END_TABLE: interventions
+
+\subsection{Class-specific sensor sensitivity}
+\label{sec:class_specific_sensor_sensitivity}
+Figure~\ref{fig:class_specific_sensor_occlusion} shows the changes in true-class probability following individual-channel occlusion, separately for the three imagery classes. The EEG maps showed relatively diffuse effects for left-hand imagery, more pronounced posterior effects for right-hand imagery, and left-lateral effects together with a central positive area for both-feet imagery in the displayed sensor layout. On the shared color scale, the MEG maps showed generally smaller and spatially heterogeneous changes, including localized probability increases after occlusion. These descriptive patterns indicate that the fitted decoder's sensitivity to channel removal varies with imagery class and modality; they do not constitute sensor-wise significance tests or cortical source localization.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure_class_specific_sensor_occlusion.png}
+\caption{Class-specific sensor sensitivity to channel occlusion. Rows show EEG (top) and MEG (bottom); columns show left-hand, right-hand, and both-feet imagery. Each channel was separately set to zero throughout the 4-s epoch with the trained model and all other inputs unchanged. Values are the decrease in the probability assigned to the true class, expressed in percentage points: positive values (red) indicate a decrease after occlusion, whereas negative values (blue) indicate an increase. Both originally correct and incorrect held-out predictions were included. Effects were averaged within participant and true class, then equally across 12 participants. Black dots mark displayed sensor locations; interpolated surfaces use a common color scale and represent descriptive mean effects, not statistical significance. EEG locations are template-based and MEG locations are projected sensor coordinates.}
+\label{fig:class_specific_sensor_occlusion}
+\end{figure*}
+

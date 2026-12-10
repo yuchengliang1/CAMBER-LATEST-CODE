@@ -1,0 +1,19 @@
+group,method,mean_accuracy_pct,mean_paired_advantage_pp,paired_ci95_low_pp,paired_ci95_high_pp
+Proposed model,CAMBER,76.388889,,,
+EEGNet,Broad EEG,60.500000,15.888889,13.444444,18.611111
+EEGNet,Broad MEG,60.166667,16.222222,14.111111,18.666667
+EEGNet,Broad decision fusion,61.277778,15.111111,12.833333,17.833333
+EEGNet,Broad feature fusion,60.722222,15.666667,13.333333,18.055556
+EEGNet,Band EEG,60.777778,15.611111,13.776389,17.611111
+EEGNet,Band MEG,59.555556,16.833333,14.944444,18.888889
+EEGNet,Band decision fusion,60.833333,15.555556,13.333333,18.055556
+EEGNet,Band feature fusion,59.833333,16.555556,14.333333,18.888889
+Control,Interaction concatenation,73.888889,2.500000,1.333333,3.722222
+Control,No paths / controller,72.777778,3.611111,2.111111,5.277778
+Control,Uniform temporal weights,75.222222,1.166667,0.166667,2.333333
+Control,Equal branch weights,70.166667,6.222222,4.888889,7.722222
+Control,Fixed Anchor mixing,60.166667,16.222222,13.722222,18.777778
+Control,Static temporal weights,68.722222,7.666667,5.777778,9.611111
+Control,Static branch weights,70.500000,5.888889,3.944444,8.000000
+Control,Static temporal and branch weights,65.166667,11.222222,9.333333,13.055556
+Control,"No Anchor, trained from scratch",53.666667,22.722222,21.055556,24.388889

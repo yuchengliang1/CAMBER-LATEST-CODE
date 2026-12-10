@@ -1,0 +1,21 @@
+\begin{tabular}{llrrr}\toprule
+Group & Method & Accuracy (\%) & Advantage (pp) & 95\% CI (pp) \\ \midrule
+Proposed model & CAMBER & 76.39 & -- & -- \\
+EEGNet & Broad EEG & 60.50 & 15.89 & [13.44, 18.61] \\
+EEGNet & Broad MEG & 60.17 & 16.22 & [14.11, 18.67] \\
+EEGNet & Broad decision fusion & 61.28 & 15.11 & [12.83, 17.83] \\
+EEGNet & Broad feature fusion & 60.72 & 15.67 & [13.33, 18.06] \\
+EEGNet & Band EEG & 60.78 & 15.61 & [13.78, 17.61] \\
+EEGNet & Band MEG & 59.56 & 16.83 & [14.94, 18.89] \\
+EEGNet & Band decision fusion & 60.83 & 15.56 & [13.33, 18.06] \\
+EEGNet & Band feature fusion & 59.83 & 16.56 & [14.33, 18.89] \\
+Control & Interaction concatenation & 73.89 & 2.50 & [1.33, 3.72] \\
+Control & w/o directional paths/controller & 72.78 & 3.61 & [2.11, 5.28] \\
+Control & Uniform temporal weights & 75.22 & 1.17 & [0.17, 2.33] \\
+Control & Equal branch weights & 70.17 & 6.22 & [4.89, 7.72] \\
+Control & Fixed Anchor mixing & 60.17 & 16.22 & [13.72, 18.78] \\
+Control & Static temporal weights & 68.72 & 7.67 & [5.78, 9.61] \\
+Control & Static branch weights & 70.50 & 5.89 & [3.94, 8.00] \\
+Control & Static temporal and branch weights & 65.17 & 11.22 & [9.33, 13.06] \\
+Control & w/o Anchor (retrained) & 53.67 & 22.72 & [21.06, 24.39] \\
+\bottomrule\end{tabular}

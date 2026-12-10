@@ -1,0 +1,90 @@
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+\usepackage[T1]{fontenc}
+% Times fonts are supplied by the elsarticle times option.
+\usepackage{amsmath,amssymb,booktabs,tabularx,array}
+\usepackage{graphicx,xcolor,float,placeins}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\pdfstringdefDisableCommands{%
+  \def\fnref#1{}%
+  \def\corref#1{}%
+  \def\tnoteref#1{}%
+}
+\journal{Information Fusion}
+\newcommand{\CAMBER}{CAMBER}
+\newcommand{\figureplaceholder}[1]{\fbox{\begin{minipage}[c][4cm][c]{0.94\linewidth}\centering\footnotesize #1\end{minipage}}}
+\setlength{\emergencystretch}{2em}
+% Keep wide figures near their discussion without forcing undersized artwork.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.7}
+\renewcommand{\dblfloatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{4}
+\begin{document}
+\raggedbottom
+\begin{frontmatter}
+\title{CAMBER: Cross-modal interaction and adaptive fusion for simultaneous EEG--MEG motor imagery decoding\tnoteref{funding}}
+
+\author[inst1]{Chengliang Yu\fnref{equal}}
+\author[inst1]{Yuanyuan Zhang\fnref{equal}}
+\author[inst1]{Zhaoying Li}
+\author[inst1]{Yongzhi Shan\corref{cor1}}
+% \ead{Email address for Yongzhi Shan to be supplied before submission.}
+\author[inst1]{Yumin Luo\corref{cor1}}
+% \ead{Email address for Yumin Luo to be supplied before submission.}
+\author[inst1]{Guoguang Zhao\corref{cor1}}
+% \ead{Email address for Guoguang Zhao to be supplied before submission.}
+
+\affiliation[inst1]{organization={Xuanwu Hospital, Capital Medical University},
+                    postcode={100053},
+                    state={Beijing},
+                    country={China}}
+
+\fntext[equal]{These authors contributed equally to this work.}
+\cortext[cor1]{Corresponding authors.}
+\tnotetext[funding]{This work was supported by the National Key R\&D Program of China during the 14th Five-Year Plan Period (Grant No.~2025YFC2423902) and the Beijing Municipal Science and Technology Commission (Grant No.~Z241100009024058).}
+\begin{abstract}
+Simultaneous electroencephalography (EEG) and magnetoencephalography (MEG) offer complementary information for motor-imagery decoding, but combining modalities does not by itself ensure a gain. We establish a four-level evaluation spanning unimodal decoding, conventional fusion, explicit cross-modal interaction, and trial-dependent aggregation, with benchmarks from EEGNet, FBCSP--LDA, and bidirectional cross-modal Transformer families. On recordings from 12 healthy participants, conventional decision/feature fusion and cross-attention provided limited gains over unimodal decoding. We propose \CAMBER, an architecture for cross-modal interaction and adaptive fusion that couples a pretrained, frozen Anchor with four parallel branches for direct EEG, direct MEG, paired interaction, and bidirectional fusion, coordinated by input-conditioned temporal, branch, and route-mixing weights. In five within-participant held-out-block folds, \CAMBER\ achieved 76.39\% mean three-class accuracy (95\% participant-bootstrap confidence interval: 72.00--81.17\%), exceeding external benchmarks by 12.39--16.83 percentage points. The model contains 5{,}987 parameters and averaged 4.05~ms CPU inference per paired 4-s trial under the reported settings. Matched retrained controls supported explicit interactions, adaptive branch weighting, and complementary Anchor--structured coupling. \CAMBER\ corrected 253 of 530 errors shared by both broadband unimodal EEGNet models. Weight distributions showed trial-dependent evidence allocation, and reassigning fitted selection states reduced accuracy by 13.66 percentage points, consistent with computational gating--representation coupling.
+\end{abstract}
+\begin{highlights}
+\item Four-level EEG--MEG tests span EEGNet, FBCSP--LDA, and Transformer benchmarks.
+\item \CAMBER\ gains 12.39--16.83 pp over external benchmarks at 76.39\% accuracy.
+\item Explicit EEG--MEG interactions and adaptive mixing complement a frozen Anchor.
+\item \CAMBER\ uses 5{,}987 parameters and averages 4.05~ms per-trial CPU inference.
+\item \CAMBER\ repairs 253/530 shared errors; interventions probe gate--feature coupling.
+\end{highlights}
+\begin{keyword}
+EEG--MEG fusion \sep Motor imagery \sep Multimodal learning \sep Input-conditioned fusion \sep Model interpretability
+\end{keyword}
+\end{frontmatter}
+\input{sections/01_introduction}
+\input{sections/02_materials_and_methods}
+\input{sections/03_results}
+\newpage
+\input{sections/04_discussion}
+\input{sections/05_conclusion}
+\section*{CRediT authorship contribution statement}
+% Author contributions to be supplied.
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+\section*{Acknowledgements and funding}
+This work was supported by the National Key R\&D Program of China during the 14th Five-Year Plan Period (Grant No.~2025YFC2423902) and the Beijing Municipal Science and Technology Commission (Grant No.~Z241100009024058).
+\section*{Data and code availability}
+Inference code and 60 participant- and fold-specific \CAMBER\ checkpoints are available at \url{https://github.com/yuchengliang1/CAMBER-LATEST}. The release includes model weights, scaling and calibration quantities, and channel order for preprocessed paired 4-s EEG--MEG epochs; training and analysis scripts are not included. Participant recordings, event records, and trial-level data are not public. Access enquiries may be directed to the corresponding authors, subject to ethical approvals, participant consent, and institutional requirements. Participant-level accuracies are provided in Table~\ref{tab:participant_accuracy}.
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+% AI-use declaration to be supplied and confirmed by the authors.
+\FloatBarrier
+\appendix
+\makeatletter
+\@addtoreset{table}{section}
+\@addtoreset{figure}{section}
+\makeatother
+\input{sections/06_appendix}
+\FloatBarrier
+\begingroup\small
+\bibliographystyle{elsarticle-num}
+\bibliography{references_intro}
+\endgroup
+\end{document}
