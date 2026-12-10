@@ -10,7 +10,7 @@ Each trial began with a 2-s cue/preparation period, during which a visual cue in
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/figure_1_protocol.png}
+\includegraphics[width=\textwidth]{figures/figure_1_protocol.pdf}
 \caption{Simultaneous EEG--MEG motor-imagery protocol and trial timing. (a) Schematic illustration of a participant performing left-hand, right-hand, or both-feet imagery; the acquisition apparatus is illustrative. (b) Each participant completed a 60-s resting recording (30~s eyes open and 30~s eyes closed), followed by five blocks of 30 trials with four 90-s inter-block rests. The expanded timeline shows one 7.5-s trial: a 2-s cue/preparation period, a 4-s imagery period retained for decoding, and a 1.5-s inter-trial interval.}
 \label{fig:experimental_overview}
 \end{figure*}
@@ -34,7 +34,7 @@ Figure~\ref{fig:architecture} presents the overall architecture of \CAMBER. Star
 
 The architecture separates representation construction from evidence coordination: the four branches preserve modality-specific and cross-modal information, while the aggregation modules determine their contributions within each trial. The following subsections define the feature extractors, branch encoders, aggregation modules, and prediction mixture.
 
-The \CAMBER\ inference implementation and pretrained checkpoints are available at \url{https://github.com/yuchengliang1/CAMBER-Inference}; release contents and input requirements are summarized in the Data and code availability statement.
+The \CAMBER\ inference implementation and pretrained checkpoints are available at \url{https://github.com/yuchengliang1/camber-latest}; release contents and input requirements are summarized in the Data and code availability statement.
 
 \begin{figure*}[t]
 \centering
