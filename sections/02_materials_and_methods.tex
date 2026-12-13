@@ -11,7 +11,7 @@ Each trial began with a 2-s cue/preparation period, during which a visual cue in
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/figure_1_protocol.pdf}
-\caption{Simultaneous EEG--MEG motor-imagery protocol and trial timing. (a) Schematic illustration of a participant performing left-hand, right-hand, or both-feet imagery; the acquisition apparatus is illustrative. (b) Each participant completed a 60-s resting recording (30~s eyes open and 30~s eyes closed), followed by five blocks of 30 trials with four 90-s inter-block rests. The expanded timeline shows one 7.5-s trial: a 2-s cue/preparation period, a 4-s imagery period retained for decoding, and a 1.5-s inter-trial interval.}
+\caption{Motor imagery protocol and sensor layout. (a) Schematic of simultaneous EEG--MEG recording during imagined movements of the left hand, right hand, or both feet. (b) A 60-s rest preceded five blocks of 30 trials, separated by 90-s rests. Each trial comprised a 2-s cue, 4~s of imagery used for decoding, and a 1.5-s inter-trial interval. (c) Blue circles and orange squares mark the 62 EEG electrodes and 61 MEG sensors with available display coordinates. C3, Cz, and C4 identify central EEG electrodes. OpenAI Codex (GPT-6) assisted with figure layout and plotting code.}
 \label{fig:experimental_overview}
 \end{figure*}
 
@@ -20,6 +20,8 @@ Each trial began with a 2-s cue/preparation period, during which a visual cue in
 MEG signals were acquired at 1000~Hz in a magnetically shielded room using a 64-channel helium-free MEG system manufactured by Beijing X-Magtech Technologies. Participants lay comfortably in a supine position and were instructed to minimize eye blinks, head movements, and other unnecessary movements during recording. Continuous signals and stimulus event markers were stored for offline processing.
 
 EEG signals were recorded simultaneously at 1000~Hz using a 64-channel EEG system (Neuracle). Electrodes were positioned according to the international 10--10 system. The online reference electrode was located at the vertex, and the ground electrode was placed at AFz. An online band-pass filter of 0.3--100~Hz was applied, and electrode impedances were maintained below 3~k$\Omega$ during recording.
+
+Figure~\ref{fig:experimental_overview}(c) overlays the standard EEG electrode layout and the MEG sensor projection in a common top view. For display, we centered and scaled each layout separately to fit the same head outline. EEG channels CB1 and CB2 and MEG channels REF1z--REF3z lacked display coordinates and were omitted from the plot only. We used OpenAI Codex (GPT-6) to help implement the visualization from the stored coordinates.
 
 The stimulus presentation computer generated transistor--transistor logic (TTL) pulses associated with visual stimulus events. The pulses were delivered to the EEG and MEG acquisition systems and recorded in their respective event channels. The event markers were used to identify task onsets and segment corresponding EEG and MEG trials during offline processing.
 
