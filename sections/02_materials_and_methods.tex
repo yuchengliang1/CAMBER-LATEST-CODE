@@ -11,7 +11,7 @@ Each trial began with a 2-s cue/preparation period, during which a visual cue in
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/figure_1_protocol.pdf}
-\caption{Motor imagery protocol and sensor layout. (a) Schematic of simultaneous EEG--MEG recording during imagined movements of the left hand, right hand, or both feet. (b) A 60-s rest preceded five blocks of 30 trials, separated by 90-s rests. Each trial comprised a 2-s cue, 4~s of imagery used for decoding, and a 1.5-s inter-trial interval. (c) Blue circles and orange squares mark the 62 EEG electrodes and 61 MEG sensors with available display coordinates. C3, Cz, and C4 identify central EEG electrodes. OpenAI Codex (GPT-6) assisted with figure layout and plotting code.}
+\caption{Motor imagery protocol and sensor layout. (a) Schematic of simultaneous EEG--MEG recording during imagined movements of the left hand, right hand, or both feet. (b) A 60-s rest preceded five blocks of 30 trials, separated by 90-s rests. Each trial comprised a 2-s cue, 4~s of imagery used for decoding, and a 1.5-s inter-trial interval. (c) Blue circles and orange squares mark the 62 EEG electrodes and 61 MEG sensors with available display coordinates. C3, Cz, and C4 identify central EEG electrodes. The figure layout and plotting code were prepared with assistance from OpenAI Codex (GPT-6).}
 \label{fig:experimental_overview}
 \end{figure*}
 
@@ -21,7 +21,7 @@ MEG signals were acquired at 1000~Hz in a magnetically shielded room using a 64-
 
 EEG signals were recorded simultaneously at 1000~Hz using a 64-channel EEG system (Neuracle). Electrodes were positioned according to the international 10--10 system. The online reference electrode was located at the vertex, and the ground electrode was placed at AFz. An online band-pass filter of 0.3--100~Hz was applied, and electrode impedances were maintained below 3~k$\Omega$ during recording.
 
-Figure~\ref{fig:experimental_overview}(c) overlays the standard EEG electrode layout and the MEG sensor projection in a common top view. For display, we centered and scaled each layout separately to fit the same head outline. EEG channels CB1 and CB2 and MEG channels REF1z--REF3z lacked display coordinates and were omitted from the plot only. We used OpenAI Codex (GPT-6) to help implement the visualization from the stored coordinates.
+Figure~\ref{fig:experimental_overview}(c) shows the EEG electrode and MEG sensor layouts in a common top view. We centered and scaled each layout independently to fit the same head outline. Channels without coordinates were omitted from the plot only. The plotting code was developed with assistance from OpenAI Codex (GPT-6).
 
 The stimulus presentation computer generated transistor--transistor logic (TTL) pulses associated with visual stimulus events. The pulses were delivered to the EEG and MEG acquisition systems and recorded in their respective event channels. The event markers were used to identify task onsets and segment corresponding EEG and MEG trials during offline processing.
 
@@ -314,4 +314,3 @@ We additionally assessed sensor-level sensitivity using the saved outer-fold mod
 The primary metric was mean participant accuracy from pooled out-of-fold predictions. Macro-recall and macro-F1 supplemented the main-model comparison. Participants, rather than the 60 overlapping training folds or 1800 individual trials, were the replication units. Participant bootstrap resampling provided 95\% confidence intervals for accuracies and paired differences; the primary accuracy summaries used 10,000 resamples. Two-sided paired sign-flip tests enumerated all $2^{12}$ sign assignments.
 
 Holm adjustment was applied separately within the nine structural/selection comparisons, the eight original EEGNet comparisons, the four additional benchmark comparisons, and the eight exploratory single-factor parameter comparisons. The eight frozen-intervention comparisons, including realignment, formed another correction family for each endpoint. The additional 40+120-epoch unfrozen EEGNet control was compared with CAMBER using a separate, unadjusted exact paired test. Unless specified otherwise, reported bootstrap intervals were unadjusted.
-
