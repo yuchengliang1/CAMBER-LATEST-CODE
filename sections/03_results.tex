@@ -217,15 +217,17 @@ Means are computed over 12 participant means after 100 repeats. Selection donors
 \end{table*}
 % END_TABLE: interventions
 
-\subsection{Class-specific sensor sensitivity}
-\label{sec:class_specific_sensor_sensitivity}
-Figure~\ref{fig:class_specific_sensor_occlusion} shows the changes in true-class probability following individual-channel occlusion, separately for the three imagery classes. The EEG maps showed relatively diffuse effects for left-hand imagery, more pronounced posterior effects for right-hand imagery, and left-lateral effects together with a central positive area for both-feet imagery in the displayed sensor layout. On the shared color scale, the MEG maps showed generally smaller and spatially heterogeneous changes, including localized probability increases after occlusion. These descriptive patterns indicate that the fitted decoder's sensitivity to channel removal varies with imagery class and modality; they do not constitute sensor-wise significance tests or cortical source localization.
+\subsection{Spatial patterns of direct and cross-modal inputs}
+\label{sec:branch_spatial_patterns}
+In EEG, normalized pattern energy peaked at FC1 in both the direct (3.24\%) and cross-modal (3.65\%) groups (Fig.~\ref{fig:branch_spatial_patterns}). The largest increases from direct to cross-modal inputs occurred at left central and centroparietal sites C1 (+2.02~pp) and CP1 (+2.21~pp).
+
+In MEG, peak energy shifted from LF06z (direct, 3.50\%) to RP02z (cross-modal, 3.07\%). The largest increase occurred at LP12z (+1.94~pp) and the largest decrease at LF06z ($-1.91$~pp).
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/figure_class_specific_sensor_occlusion.png}
-\caption{Class-specific sensor sensitivity to channel occlusion. Rows show EEG (top) and MEG (bottom); columns show left-hand, right-hand, and both-feet imagery. Each channel was separately set to zero throughout the 4-s epoch with the trained model and all other inputs unchanged. Values are the decrease in the probability assigned to the true class, expressed in percentage points: positive values (red) indicate a decrease after occlusion, whereas negative values (blue) indicate an increase. Both originally correct and incorrect held-out predictions were included. Effects were averaged within participant and true class, then equally across 12 participants. Black dots mark displayed sensor locations; interpolated surfaces use a common color scale and represent descriptive mean effects, not statistical significance. EEG locations are template-based and MEG locations are projected sensor coordinates.}
-\label{fig:class_specific_sensor_occlusion}
+\includegraphics[width=\linewidth]{figures/figure_branch_spatial_patterns.pdf}
+\caption{Spatial patterns of the direct and cross-modal inputs for EEG (top) and MEG (bottom). Panels (a) and (b) show mean normalized pattern energy for the direct and cross-modal filters, respectively. White marks an equal share across 64 channels (1.5625\%). Panel (c) shows the cross-modal minus direct difference in percentage points, with white at zero. Blue and orange indicate values below and above each reference, respectively. Dots mark the 62 EEG electrodes and 61 MEG sensors with available coordinates. All 64 channels per modality entered the normalization.}
+\label{fig:branch_spatial_patterns}
 \end{figure*}
 
 
