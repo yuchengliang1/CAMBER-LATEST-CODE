@@ -1,8 +1,12 @@
-\documentclass[final,5p,times,twocolumn]{elsarticle}
+\documentclass[final,5p,times,twocolumn,nonatbib]{elsarticle}
 \usepackage[T1]{fontenc}
 % Times fonts are supplied by the elsarticle times option.
 \usepackage{amsmath,amssymb,booktabs,tabularx,array}
 \usepackage{graphicx,xcolor,float,placeins}
+\usepackage[american]{babel}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{references_intro.bib}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 \pdfstringdefDisableCommands{%
   \def\fnref#1{}%
@@ -83,8 +87,6 @@ During manuscript preparation, the authors used GPT-5.6 (OpenAI) for language ed
 \FloatBarrier
 \section*{Acknowledgements and funding}
 This work was supported by the National Key R\&D Program of China during the 14th Five-Year Plan Period (Grant No.~2025YFC2423902) and the Beijing Municipal Science and Technology Commission (Grant No.~Z241100009024058).
-\begingroup\small
-\bibliographystyle{elsarticle-num}
-\bibliography{references_intro}
-\endgroup
+\renewcommand*{\bibfont}{\small\raggedright}
+\printbibliography
 \end{document}
