@@ -56,7 +56,7 @@ The additional EEGNet feature-fusion control used matched 8--13 and 18--30~Hz in
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/calibrated/figure_absolute_accuracy.pdf}
+\includegraphics[width=\linewidth]{figures/Figure_04.pdf}
 \caption{Representative external decoding and fusion benchmarks. (a) Absolute held-out-block accuracy for seven external benchmarks and CAMBER. (b) CAMBER minus each corresponding benchmark, paired within participant; CAMBER is the reference rather than a comparator. Open circles indicate individual participants ($n=12$), diamonds indicate means, and horizontal bars denote unadjusted 95\% participant-bootstrap confidence intervals. The same participant ordering is used for the small vertical offsets in both panels. Positive paired differences favor CAMBER. Full external-benchmark results and family-wise tests are reported in Table~\ref{tab:baselines}.}
 \label{fig:absolute_accuracy}
 \end{figure*}
@@ -66,7 +66,7 @@ Replacing the product/difference interaction inputs with modality-feature concat
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/calibrated/figure_3_performance.pdf}
+\includegraphics[width=\linewidth]{figures/Figure_05.pdf}
 \caption{Participant-level paired accuracy differences for the nine retrained internal controls in Table~\ref{tab:ablation}: two interaction controls and seven aggregation controls, in the same order as the table. Open circles indicate individual participants ($n=12$), diamonds indicate mean paired differences, and horizontal bars indicate unadjusted participant-bootstrap 95\% confidence intervals. Positive values favor CAMBER over the named control. Holm-adjusted tests and the separate component evaluations are reported in Table~\ref{tab:ablation}.}
 \label{fig:performance}
 \end{figure*}
@@ -81,7 +81,7 @@ Figure~\ref{fig:compact_confusion} resolves class-level performance for represen
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/calibrated/figure_compact_confusion.pdf}
+\includegraphics[width=\linewidth]{figures/Figure_06.pdf}
 \caption{Class-normalized held-out-block confusion matrices for (a) CAMBER, (b) the equal-branch-weight control, and (c) broadband EEGNet feature fusion. Rows denote true imagery classes and columns denote predicted classes: left hand (0), right hand (1), and both feet (2). Values indicate percentages within each true class under a shared color scale across all 1,800 out-of-fold predictions.}
 \label{fig:compact_confusion}
 \end{figure*}
@@ -130,7 +130,7 @@ Each expert had the greater weight in at least one window in 1{,}680 of the 1{,}
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/calibrated/figure_adaptive_weights.pdf}
+\includegraphics[width=\linewidth]{figures/Figure_07.pdf}
 \caption{Trial-dependent weights from the 1,800 outer-test trials. (a) Each row gives the dominant branch of a distinct trial from the same participant and held-out block, conditional on the reference trial's dominant branch. Outlined cells indicate the same dominant branch in both trials. Paired and Bidir.\ denote the paired-interaction and bidirectional-fusion branches. The box shows the distribution of the largest branch weight across trials on a separate scale, with whiskers marking the 5th and 95th percentiles. (b) The heatmap shows mean temporal weights $\alpha_{t,r}(X)$ by window. The bars show the median across trials of the largest temporal weight within each branch. The uniform value is 12.5\%. (c) Distribution of the number of windows per trial in which the product expert had the greater weight ($w_{p,t}>0.5$).}
 \label{fig:adaptive_weights}
 \end{figure*}
@@ -176,7 +176,7 @@ Within the same model family, the direct unimodal variants were less accurate (3
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/calibrated/figure_6_complementarity.pdf}
+\includegraphics[width=\linewidth]{figures/Figure_08.pdf}
 \caption{Trial-level prediction complementarity across held-out predictions from 12 participants. Panel (a) shows how often \CAMBER\ was correct among trials misclassified by both broadband EEGNet unimodal models; segment labels give the number and percentage of this shared-error subset. Panels (b) and (c) show paired correctness matrices for \CAMBER\ versus broadband EEGNet feature fusion and the interaction-concatenation control, respectively. Rows indicate \CAMBER\ correctness and columns indicate comparator correctness; each cell gives the number and percentage of all paired held-out trials. Pale blue marks trials only \CAMBER\ classified correctly, pale orange trials only the comparator classified correctly, and gray agreement. Net gain below each matrix is the difference between the two discordant-cell counts, expressed as trials and percentage points of the paired comparison. These pooled trial counts are descriptive; trials are not treated as independent participants.}
 \label{fig:complementarity}
 \end{figure*}
@@ -188,7 +188,7 @@ Permuting the order of MEG or EEG window representations within trials had small
 
 \begin{figure*}[tbp]
 \raggedright
-\includegraphics[width=\linewidth]{figures/calibrated/figure_frozen_interventions.pdf}
+\includegraphics[width=\linewidth]{figures/Figure_09.pdf}
 \caption{Frozen-model interventions on held-out trials across 12 participants (100 repeats per condition). (a) Mean accuracy decrease relative to unmodified CAMBER (75.50\%). Cross-trial reassignments exchange controller features, branch markers, or both between trials of the same class and block. Within-trial permutations disrupt the ordering of paired window representations. The joint realignment control applies the same permutation to paired representations and their corresponding expert and temporal weights, preserving their alignment. (b) Corresponding mean cross-entropy values, with the unmodified baseline indicated by a dashed line (0.8971). Numerical results and a summary of the Holm-adjusted accuracy tests are provided in Table~\ref{tab:interventions}.}
 \label{fig:frozen_interventions}
 \end{figure*}
@@ -227,7 +227,7 @@ Figure~\ref{fig:class_specific_sensor_occlusion} shows the changes in true-class
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/figure_class_specific_sensor_occlusion.png}
+\includegraphics[width=\linewidth]{figures/Figure_10.pdf}
 \caption{Class-specific sensor sensitivity to channel occlusion. Rows show EEG (top) and MEG (bottom); columns show left-hand, right-hand, and both-feet imagery. Each channel was separately set to zero throughout the 4-s epoch with the trained model and all other inputs unchanged. Values are the decrease in the probability assigned to the true class, expressed in percentage points. Positive values indicate a decrease after occlusion and negative values indicate an increase. Both originally correct and incorrect held-out predictions were included. Effects were averaged within participant and true class, then equally across 12 participants. Black dots mark displayed sensor locations. White marks the median of the 369 displayed sensor-by-class means (+0.82~pp) across all six panels. Blue indicates values below this reference and red indicates values above it. Interpolated surfaces use a common color scale and represent descriptive mean effects, not statistical significance. EEG locations are template-based and MEG locations are projected sensor coordinates.}
 \label{fig:class_specific_sensor_occlusion}
 \end{figure*}
