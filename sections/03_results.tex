@@ -189,7 +189,7 @@ Permuting the order of MEG or EEG window representations within trials had small
 \begin{figure*}[tbp]
 \raggedright
 \includegraphics[width=\linewidth]{figures/calibrated/figure_frozen_interventions.pdf}
-\caption{Frozen-model interventions on held-out trials across 12 participants (100 repeats per condition). (a) Mean accuracy decrease relative to unmodified CAMBER (75.50\%), grouped into selection-state reassignments across class-matched trials within the same block, within-trial paired-token permutations, and the joint realignment negative control. (b) Corresponding cross-entropy relative to the unmodified baseline (dashed line, 0.8971). Exact values and Holm-adjusted tests are listed in Table~\ref{tab:interventions}.}
+\caption{Frozen-model interventions on held-out trials across 12 participants (100 repeats per condition). (a) Mean accuracy decrease relative to unmodified CAMBER (75.50\%). Cross-trial reassignments exchange controller features, branch markers, or both between trials of the same class and block. Within-trial permutations disrupt the ordering of paired window representations. The joint realignment control applies the same permutation to paired representations and their corresponding expert and temporal weights, preserving their alignment. (b) Corresponding mean cross-entropy values, with the unmodified baseline indicated by a dashed line (0.8971). Numerical results and a summary of the Holm-adjusted accuracy tests are provided in Table~\ref{tab:interventions}.}
 \label{fig:frozen_interventions}
 \end{figure*}
 
