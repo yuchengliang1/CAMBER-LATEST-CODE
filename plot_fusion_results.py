@@ -51,7 +51,7 @@ def csv_rows(name, supplementary=HERE / "supplementary"):
 
 def manuscript_accuracy(supplementary=HERE / "supplementary"):
     rows = csv_rows("figure3_subject_accuracy.csv", supplementary)
-    ids = sorted({row["participant_id"] for row in rows}, key=int)
+    ids = sorted({row["participant_id"] for row in rows}, key=lambda value: int(value.removeprefix("P")))
     by_method = {}
     for row in rows:
         series = by_method.setdefault(row["method"], {})

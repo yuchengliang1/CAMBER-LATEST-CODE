@@ -1,19 +1,19 @@
 group,method,mean_accuracy_pct,mean_paired_advantage_pp,paired_ci95_low_pp,paired_ci95_high_pp
-Proposed model,CAMBER,76.388889,,,
-EEGNet,Broad EEG,60.500000,15.888889,13.444444,18.611111
-EEGNet,Broad MEG,60.166667,16.222222,14.111111,18.666667
-EEGNet,Broad decision fusion,61.277778,15.111111,12.833333,17.833333
-EEGNet,Broad feature fusion,60.722222,15.666667,13.333333,18.055556
-EEGNet,Band EEG,60.777778,15.611111,13.776389,17.611111
-EEGNet,Band MEG,59.555556,16.833333,14.944444,18.888889
-EEGNet,Band decision fusion,60.833333,15.555556,13.333333,18.055556
-EEGNet,Band feature fusion,59.833333,16.555556,14.333333,18.888889
-Control,Interaction concatenation,73.888889,2.500000,1.333333,3.722222
-Control,No paths / controller,72.777778,3.611111,2.111111,5.277778
-Control,Uniform temporal weights,75.222222,1.166667,0.166667,2.333333
-Control,Equal branch weights,70.166667,6.222222,4.888889,7.722222
-Control,Fixed Anchor mixing,60.166667,16.222222,13.722222,18.777778
-Control,Static temporal weights,68.722222,7.666667,5.777778,9.611111
-Control,Static branch weights,70.500000,5.888889,3.944444,8.000000
-Control,Static temporal and branch weights,65.166667,11.222222,9.333333,13.055556
-Control,"No Anchor, trained from scratch",53.666667,22.722222,21.055556,24.388889
+Proposed model,CAMBER,75.500000,,,
+EEGNet,Broad EEG,60.111111,15.388889,12.944444,18.111111
+EEGNet,Broad MEG,60.444444,15.055556,12.444444,18.000000
+EEGNet,Broad decision fusion,61.166667,14.333333,11.388889,17.500000
+EEGNet,Broad feature fusion,60.000000,15.500000,12.722222,18.500000
+EEGNet,Band EEG,60.555556,14.944444,12.277778,17.833333
+EEGNet,Band MEG,59.777778,15.722222,13.388889,18.445833
+EEGNet,Band decision fusion,61.166667,14.333333,11.722222,17.388889
+EEGNet,Band feature fusion,60.000000,15.500000,13.166667,18.055556
+Control,Interaction concatenation,73.055556,2.444444,1.555556,3.333333
+Control,No paths / controller,71.833333,3.666667,1.888889,5.333333
+Control,Uniform temporal weights,75.277778,0.222222,-1.444444,1.888889
+Control,Equal branch weights,69.222222,6.277778,4.611111,8.277778
+Control,Fixed Anchor mixing,59.833333,15.666667,12.666667,18.833333
+Control,Static temporal weights,68.833333,6.666667,4.000000,9.333333
+Control,Static branch weights,69.611111,5.888889,4.722222,7.333333
+Control,Static temporal and branch weights,65.000000,10.500000,7.888889,12.888889
+Control,"No Anchor, trained from scratch",53.500000,22.000000,19.666667,24.277778

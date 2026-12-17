@@ -35,7 +35,7 @@ MEG data were imported into Brainstorm~\cite{tadel2011brainstorm}. DC offsets we
 \subsection{Overall architecture}
 
 Figure 2 illustrates the overall architecture of CAMBER (Conditioned Aggregation of Multi-Branch EEG--MEG Representations). Rather than fusing raw signals or single-stream predictions directly, CAMBER decouples multimodal motor-imagery decoding into two functional stages: \textbf{structured representation construction} and \textbf{trial-dependent evidence coordination}. In the first stage, paired 4-s EEG--MEG epochs undergo modality-specific spectral filtering and role-specific spatial filtering to extract window-wise log-variance features, which feed four parallel representation branches: direct EEG and direct MEG branches that preserve modality-specific evidence, alongside paired-interaction and bidirectional-fusion branches that explicitly model cross-modal relationships. In the second stage, a unified input-conditioned gating module dynamically coordinates these structured representations across experts, time windows, and branches on a per-trial basis to produce a structured prediction. In parallel, a pretrained and frozen Anchor pathway operates on dedicated time-pooled EEG--MEG features to supply a stable global reference predictor. By combining feature-level cross-modal representations in the structured route with a decision-level probability mixture against the frozen Anchor, CAMBER couples fine-grained local interaction modeling with a calibrated global baseline for the final class decision. The following subsections follow this left-to-right computational organization.
-The CAMBER inference implementation and pretrained checkpoints are available at \url{https://github.com/yuchengliang1/camber-latest}; release contents and input requirements are summarized in the Data and code availability statement.
+The original CAMBER inference implementation and pretrained checkpoints are available at \url{https://github.com/yuchengliang1/camber-latest}; release contents and input requirements are summarized in the Data and code availability statement.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/model_overview.png}
@@ -70,7 +70,7 @@ Each projected epoch is divided into eight non-overlapping windows of 125 sample
 
 \end{enumerate}
 
-Specifically, for each window $t$, the temporal/expert controller averages the log-variance features of its three EEG and three MEG spatial-filter channels across the $\mu$ and $\beta$ bands and concatenates them into a six-dimensional control vector $u_t(X) \in \mathbb{R}^6$, which directly feeds the unified gating module in Section 3.4. Spatial filters serving the representation branches and coordination modules are optimized jointly with their downstream networks during main-model training, whereas the Anchor spatial filters are learned during Anchor pretraining and subsequently frozen together with the Anchor classifier (Section 4.1).
+For each window $t$, we summarize the band-averaged controller features in a three-dimensional vector $u_t(X)\in\mathbb R^3$. Its entries are the first MEG coordinate, the second EEG coordinate, and the mean of the third EEG and MEG coordinates. Spatial filters serving the representation branches and coordination modules are optimized jointly with their downstream networks during main-model training, whereas the Anchor spatial filters are learned during Anchor pretraining and subsequently frozen together with the Anchor classifier (Section 4.1).
 
 \textit{Feature-role interface.} Each pathway receives window-wise features directly from its dedicated spatial extractor. Band-specific outputs are concatenated across bands to supply fine-grained discriminative inputs to the four representation branches, whereas band-shared outputs provide a compact control and reference interface for the Anchor and coordination modules described below.
 \subsection{Parallel representation branches}
@@ -97,18 +97,25 @@ Separate parameters are used for the $\text{EEG} \to \text{MEG}$ and $\text{MEG}
 
 \subsection{Input-conditioned evidence aggregation}
 
-Because the discriminative utility of interaction types, time windows, and representation branches varies across trials, CAMBER coordinates the four branch sequences $H_1, \dots, H_4$ through a \textbf{three-level input-conditioned aggregation hierarchy}: expert-level weighting within the interaction branch, window-level temporal pooling within each branch, and trial-level branch aggregation. The first two levels are governed jointly by a unified gating module operating on the band-shared control vector $u_t(X) \in \mathbb{R}^6$ (Section 3.2), whereas the third level is guided by the band-shared branch-marker features.
+Because the discriminative utility of interaction types, time windows, and representation branches varies across trials, CAMBER coordinates the four branch sequences $H_1, \dots, H_4$ through a \textbf{three-level input-conditioned aggregation hierarchy}: expert-level weighting within the interaction branch, window-level temporal pooling within each branch, and trial-level branch aggregation. The first two levels are governed jointly by a unified gating module operating on the band-shared control vector $u_t(X) \in \mathbb{R}^3$ (Section 3.2), whereas the third level is guided by the band-shared branch-marker features.
 
-\textit{Unified gating parameterization.} To combine structured simplex supports with bounded non-linear adjustments, a trainable $\text{Linear}(6 \to 9)$ projection first maps $u_t(X)$ to nine logits partitioned into three groups of three; applying group-wise softmax yields a nine-dimensional normalized membership vector $m_t(X) \in \mathbb{R}^9$. A trainable, bias-free $\text{Linear}(9 \to 6)$ mapping then transforms $m_t(X)$ into a support vector $\rho_t(X) \in \mathbb{R}^6$, whose first two entries supply support for the product and absolute-difference experts and whose remaining four entries supply temporal support for the four representation branches. In parallel, a unified residual branch ($\text{Linear}(6 \to 6)$ followed by $\tanh$) processes the full control vector $u_t(X)$. Combining the log-supports (lower-bounded by $10^{-8}$ before taking logarithms) with the residuals and module-stored scaling vectors $\kappa, \delta_{\text{gate}} \in \mathbb{R}^6$ gives the gating logits:
-
+\textit{Calibrated membership gating.} For each coordinate $j\in\{1,2,3\}$ of $u_t(X)$, we compute low ($L_j$), medium ($M_j$), and high ($H_j$) membership degrees. A softmax over the three negative half-squared standardized distances to the corresponding centers normalizes these memberships to sum to one. Centers and scales are calibrated exclusively on the training partition. The nonnegative supports for the two experts and four branches are
 \begin{equation}
 \begin{aligned}
- \ell_t(X)&=\kappa\odot\log\max\bigl(\rho_t(X),10^{-8}\bigr)\\
- &\quad+\delta_{\mathrm{gate}}\odot\tanh\bigl(W_{\mathrm{res}}u_t(X)+b_{\mathrm{res}}\bigr).
+ \rho_t(X)={}&[H_1,L_1,L_2,H_2,\\
+              &\quad L_1+H_1,L_3+H_3]^{\mathsf T}.
 \end{aligned}
 \end{equation}
-
-where the maximum and logarithm act element-wise. The first two support scales in $\kappa$ are $1$ and the remaining four are $\kappa_\alpha$; the corresponding residual bounds in $\delta_{\text{gate}}$ are $\delta_w$ for the two expert logits and $\delta$ for the four temporal logits ($\delta$ also bounds the branch-weighting and final-mixture residuals).
+The first two entries govern the product and absolute-difference experts. The remaining four govern temporal pooling for direct EEG, direct MEG, paired interaction, and bidirectional fusion, respectively. Since $L_j+H_j=1-M_j$, the sum is large when membership in the middle state is low. The calibrated gating logits are
+\begin{equation}
+\begin{aligned}
+ \ell_t(X)
+    &=\boldsymbol{\kappa}_{\mathrm{vec}}\odot\log\max(\rho_t(X),10^{-8}),\\
+ \boldsymbol{\kappa}_{\mathrm{vec}}
+    &=[1,1,\kappa,\kappa,\kappa,\kappa]^{\mathsf T}.
+\end{aligned}
+\end{equation}
+The floor and logarithm act elementwise. Expert logits have unit scale. Each temporal log-support is multiplied by the shared scale $\kappa$ before normalization across windows.
 
 \textit{Window-level expert and temporal pooling.} Normalizing the first two components of $\ell_t(X)$ by softmax yields the window-level expert weights $(w_{p,t}, w_{d,t}) = \text{softmax}([\ell_{t,1}(X), \ell_{t,2}(X)])$, satisfying $w_{p,t} + w_{d,t} = 1$ in Fig. 3(b). Normalizing the remaining four components $a_{t,r}(X) = \ell_{t,r+2}(X)$ ($r = 1, \dots, 4$) across the eight windows yields the temporal pooling weights and branch summaries:
 
@@ -119,14 +126,9 @@ where the maximum and logarithm act element-wise. The first two support scales i
 \end{aligned}
 \end{equation}
 
-\textit{Trial-level branch aggregation.} A branch-specific two-layer MLP classifier ($16 \to 12 \to 3$ with $\tanh$ hidden activation) maps each summary $\overline{h}_r(X)$ to three-class logits $z_r(X)$. Separately, four-dimensional EEG and MEG branch-marker features are averaged over bands, modalities, and windows to give $v(X)$, which is standardized within the trial via $\text{zscore}(\cdot)$. Controlled by the marker scale $\kappa_g$ and residual bound $\delta$, the resulting trial-dependent branch weights are
-
+\textit{Trial-level branch aggregation.} A branch-specific two-layer MLP classifier ($16\rightarrow12\rightarrow3$ with a $\tanh$ hidden activation) maps each summary $\bar h_r$ to three-class logits $z_r(X)$. Separately, four-dimensional EEG and MEG branch-marker features are averaged over bands, modalities, and windows to give $v(X)$. Here $\operatorname{zscore}$ standardizes its four entries within the trial. We compute trial-level branch weights directly from the four within-trial standardized markers,
 \begin{equation}
-\begin{aligned}
- g(X)=\operatorname{softmax}\,\Bigl(
- &\kappa_g\,\operatorname{zscore}(v(X))\\
- &+\delta\tanh(W_g v(X)+b_g)\Bigr).
-\end{aligned}
+ g(X)=\operatorname{softmax}\!\bigl(\kappa\,\operatorname{zscore}(v(X))\bigr).
 \end{equation}
 
 Taking the weighted logit sum followed by a single softmax produces the structured-route class distribution:
@@ -142,51 +144,39 @@ Taking the weighted logit sum followed by a single softmax produces the structur
 
 The Anchor pathway provides a trial-level prediction from features pooled over time. \CAMBER\ combines this prediction with the output of the structured route, allowing the contribution of window-level interactions to vary across trials (Fig.~\ref{fig:architecture}).
 
-\textit{Pretrained and frozen Anchor pathway.} For the Anchor pathway, three band-shared log-variance coordinates in each band and modality are averaged over the eight windows and concatenated into a 12-dimensional global trial descriptor. A $12 \to 16 \to 3$ classifier ($\tanh$ hidden activation) followed by softmax produces the global reference probability vector $p_a(y \mid X)$. During Anchor pretraining, the Anchor-specific spatial filters and $12 \to 16 \to 3$ classifier are optimized together using fixed, label-free trial weights proportional to $1 - \lambda_0^{\text{init}}(X)$ (normalized to mean one) computed from the initialized route-marker calibration. After pretraining, the entire Anchor pathway---including its spatial filters and classifier---is frozen. During subsequent main-model training, the structured pathway and coordination modules are optimized using the final mixture prediction while $p_a(y \mid X)$ remains fixed for a given input, enabling the structured route to learn complementary interactions and branch refinements conditioned on a stable global baseline rather than replacing the Anchor independently.
+\textit{Pretrained and frozen Anchor pathway.} For the Anchor pathway, three band-shared log-variance coordinates in each band and modality are averaged over the eight windows and concatenated into a 12-dimensional global trial descriptor. A $12 \to 16 \to 3$ classifier ($\tanh$ hidden activation) followed by softmax produces the global reference probability vector $p_a(y \mid X)$. During Anchor pretraining, the Anchor-specific spatial filters and $12 \to 16 \to 3$ classifier are optimized together using fixed, label-free trial weights proportional to $1 - \lambda^{\text{init}}(X)$ (normalized to mean one) computed from the initialized route-marker calibration. After pretraining, the entire Anchor pathway---including its spatial filters and classifier---is frozen. During subsequent main-model training, the structured pathway and coordination modules are optimized using the final mixture prediction while $p_a(y \mid X)$ remains fixed for a given input, enabling the structured route to learn complementary interactions and branch refinements conditioned on a stable global baseline rather than replacing the Anchor independently.
 
-\textit{Trial-dependent route mixing.} A separate two-coordinate route marker $r_t(X) = (r_{t,A}, r_{t,S})$, averaged over modalities and bands, defines the scalar trial cue $c(X) = \frac{1}{8} \sum_{t=1}^{8} [r_{t,S}(X) - r_{t,A}(X)]$. Standardized by its training-partition mean $\mu_c$ and standard deviation $\sigma_c$ (lower-bounded by $0.04$), $c(X)$ defines the prescribed initial structured-route weight:
-
+\textit{Trial-dependent route mixing.} A separate two-coordinate route marker $r_t(X)=(r_{t,\mathrm A},r_{t,\mathrm S})$, averaged over modalities and bands, defines the trial cue $c(X)=\frac{1}{8}\sum_{t=1}^{8}[r_{t,\mathrm S}(X)-r_{t,\mathrm A}(X)]$. We estimate the cue mean $\mu_c$ and standard deviation $\sigma_c$ on the training partition, with a lower bound of $0.04$ on $\sigma_c$. The trial-dependent structured-route weight is
 \begin{equation}
-\begin{aligned}
- \lambda_0(X)&=\epsilon_\lambda+(1-2\epsilon_\lambda)\\
- &\quad\times\operatorname{sigmoid}\!\left(\kappa_\lambda\,\frac{c(X)-\mu_c}{\sigma_c}\right).
-\end{aligned}
-\end{equation}
-
-where $\kappa_\lambda$ controls the cue slope and the boundary margin $\epsilon_\lambda$ defines the interval $[\epsilon_\lambda, 1 - \epsilon_\lambda]$ so that both prediction routes retain a non-zero contribution. A bounded learned residual network $f_\theta$ ($2 \to 8 \to 1$ with $\tanh$ hidden activation) acting on the window-averaged route marker $\overline{r}(X) = \frac{1}{8} \sum_{t=1}^{8} r_t(X)$ produces the final trial-dependent mixing coefficient:
-
-\begin{equation}
-\begin{aligned}
- \lambda(X)&=\operatorname{clip}_{[\epsilon_\lambda,1-\epsilon_\lambda]}\Bigl(\lambda_0(X)\\
- &\qquad+\delta\tanh f_{\theta}(\bar r(X))\Bigr),\\
- \bar r(X)&=\frac{1}{8}\sum_{t=1}^{8}r_t(X).
-\end{aligned}
+ \lambda(X)=\operatorname{sigmoid}\!\left(\kappa\,\frac{c(X)-\mu_c}{\sigma_c}\right),
+ \qquad 0<\lambda(X)<1 .
 \end{equation}
 
 Because the Anchor pathway is independently pretrained and frozen, its logit scale may differ from that of the structured route; CAMBER therefore combines the two routes as a convex mixture of post-softmax probabilities to prevent logit magnitude differences from dominating the mixture:
 
 \begin{equation}
-\begin{aligned}
- p(y\mid X)&=\lambda(X)p_s(y\mid X)\\
-            &\quad+[1-\lambda(X)]p_a(y\mid X),\\
- \epsilon_\lambda&\leq\lambda(X)\leq1-\epsilon_\lambda.
-\end{aligned}
+ p(y\mid X)=\lambda(X)p_s(y\mid X)+[1-\lambda(X)]p_a(y\mid X).
  \label{eq:anchor}
 \end{equation}
 
-and predicts the maximum-probability class of $p(y \mid X)$.
-
-\textit{Gating hyperparameters.} The gating scales ($\kappa_\alpha = 1.75$, $\kappa_g = \kappa_\lambda = 2.25$), residual bounds ($\delta_w = 0.15$, $\delta = 0.12$), and mixing boundary margin ($\epsilon_\lambda = 0.02$) were prespecified during model development (Table~\ref{tab:config}) and held fixed across participants, folds, and applicable structural controls. No values were estimated from the outer test blocks. Section~\ref{sec:parameter_results} reports the sensitivity of the model to $\pm 20\%$ changes in the gating scales.
+The final class maximizes this probability. A single $\kappa$ scales temporal pooling, branch weighting, and route mixing. Each gate is computed directly from its calibrated inputs, eliminating the auxiliary residual networks.
 
 \section{Evaluation protocol and analyses}
 \label{sec:analysis_design}
-We evaluated all fusion strategies on the same held-out recording blocks within each participant. External benchmarks compared complete decoding pipelines. Within \CAMBER, we retrained matched controls to assess the contributions of explicit cross-modal interactions, branch weighting, and the combination of the Anchor and structured predictions. We also examined parameter sensitivity, trial-level errors, aggregation weights, and the spatial patterns of the branch inputs.
+We evaluated all fusion strategies on the same held-out recording blocks within each participant. External benchmarks compared complete decoding pipelines. Within \CAMBER, we retrained matched controls to assess the contributions of explicit cross-modal interactions, branch weighting, and the combination of the Anchor and structured predictions. We also examined parameter sensitivity, trial-level errors, aggregation weights, and the sensitivity of predictions to individual-channel occlusion.
 
 \subsection{Training and within-participant evaluation}
 \label{sec:evaluation}
 To evaluate within-participant transfer across recording blocks, we used five outer leave-one-block-out folds for each participant. In every fold, 120 trials from four blocks formed the development partition and 30 trials from the remaining block formed the test partition. Pooling the five test blocks yielded 150 out-of-fold predictions per participant, or 1800 predictions in total. Channel RMS scales and the Anchor route-marker mean and standard deviation $(\mu_c,\sigma_c)$ were fitted, and the Anchor and main model were trained, using only the outer development partition, consistent with cross-validation guidance for brain-signal decoders~\cite{varoquaux2017crossvalidation}.
 
-Model training followed the staged configuration in Table~\ref{tab:config}, using AdamW to minimize negative log-likelihood with label smoothing of 0.03. First, the Anchor-specific spatial filters and $12\rightarrow16\rightarrow3$ classifier were pretrained together for 40 epochs using fixed trial weights computed from the initialized route-marker extractor; the complete Anchor pathway was then frozen. Second, the spatial filters of the representation branches and coordination modules were jointly optimized end to end with the branch encoders, interaction experts, branch classifiers, the unified gating module's $\operatorname{Linear}(6\rightarrow9)$, $\operatorname{Linear}(9\rightarrow6)$, and $\operatorname{Linear}(6\rightarrow6)$ layers, and the remaining residual weighting networks for 120 epochs using the negative log-likelihood of the final mixture prediction. Calibration statistics refer only to channel RMS scales and the Anchor route-marker mean and standard deviation $(\mu_c,\sigma_c)$. These statistics were estimated exclusively on the training partition, and all fitted parameters and calibration quantities were held fixed during validation and testing.
+The staged training protocol uses AdamW and label smoothing of 0.03 (Table~\ref{tab:config}). It specifies 40 epochs of joint pretraining for the Anchor spatial filters and classifier, followed by freezing the entire Anchor pathway. The main stage jointly trains the representation and coordination spatial filters with their downstream networks for 120 epochs using the negative log-likelihood of the final mixture. Channel scales, membership calibration, and cue statistics are estimated on the training partition of each split.
+
+\noindent\textit{Nested selection of the shared scale.}
+For the calibrated variant, the outer development partition supplies four inner leave-one-block-out folds, each with 90 training trials and 30 validation trials. The candidate values of $\kappa$ are
+\[
+ \{0.5,1,1.25,1.5,1.75,2,2.25,2.5,3,4,6,8,10\}.
+\]
+We select the candidate with the highest pooled inner-validation accuracy, breaking ties first by lower negative log-likelihood and then by candidate order. The selected model is fitted on all 120 development trials and evaluated on the 30 trials in the held-out outer block. Comparing the grid ending at 6 with the expanded grid ending at 10 tests sensitivity to the upper bound. The expanded grid defines the primary analysis.
 
 We measured CPU inference time for individual paired trials on an Intel Core i5-13400 using PyTorch 2.13.0 with a single thread, 32-bit floating-point precision, and a batch size of one. After 60 warm-up passes, we timed 600 forward passes over 30 held-out trials. Timing covered channel scaling, spectral filtering, feature extraction, and prediction. We excluded acquisition, offline preprocessing, file input and output, and model loading.
 
@@ -216,18 +206,15 @@ Dropout; label smoothing & 0; 0.03 \\
 Anchor pretraining epochs & 40 \\
 Anchor learning rate; weight decay & 0.003; 0.0003 \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{Gating reference values}}\\
-Temporal support scale $\kappa_\alpha$ & 1.75 \\
-Branch-marker scale $\kappa_g$ & 2.25 \\
-Mixture-cue scale $\kappa_\lambda$ & 2.25 \\
-Expert residual bound $\delta_w$ & 0.15 \\
-Shared residual bound $\delta$ & 0.12 \\
-Mixing boundary margin $\epsilon_\lambda$ & 0.02 \\
+Shared scale $\kappa$ & Selected in four inner folds \\
+Expert support scales & $1,1$ \\
+Temporal, branch, and mixture scales & Shared $\kappa$ \\
+Minimum route-cue SD & 0.04 \\
 \bottomrule
 \end{tabularx}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-The Anchor spatial filters and classifier are frozen after pretraining. Model fitting and fitted normalization exclude the outer test block. Gating reference values are fixed in the main experiment and applicable structural controls. The expert and temporal gating scales are stored as scaling vectors within the unified gating module and loaded together with the model checkpoint.
+The Anchor spatial filters and classifier are frozen after pretraining. Model fitting and fitted normalization exclude the outer test block. Each applicable structural control uses the shared scale selected for the full model in the corresponding outer fold.
 \end{minipage}
 \end{table}
 % END_TABLE: configuration
@@ -278,7 +265,7 @@ Interaction-concatenation control & \BothModalities & Paired concatenation and d
 w/o directional paths/controller & \BothModalities & Product and difference, with uniform expert and temporal weights & B, A \\
 \addlinespace
 \multicolumn{4}{@{}l@{}}{\textbf{Proposed model}}\\*
-Full \CAMBER & \BothModalities & Structured and Anchor routes & T, B, A \\
+Full \CAMBER & \BothModalities & Structured and Anchor routes with shared $\kappa$ & T, B, A \\
 \addlinespace
 \multicolumn{4}{@{}l@{}}{\textbf{Aggregation controls}}\\*
 Uniform or learned static temporal weights & \BothModalities & Structured and Anchor routes & B, A \\
@@ -299,10 +286,10 @@ For CAMBER and its controls, T, B, and A indicate which weights adapt to the tri
 \end{table*}
 
 \noindent\textit{Descriptive analysis of aggregation weights.}
-We extracted branch, temporal, expert, and route-mixing weights from the saved outer-test outputs of the fixed \CAMBER\ configuration. Each of the 150 trials per participant contributed its weights from the fold in which its recording block was held out. We identified the branch with the largest weight on each trial and summarized the distribution of these maxima. To assess variation within the same recording block, we paired each reference trial with every other trial in that participant's held-out block. Matrix rows give the distribution of the other trial's dominant branch given the reference trial's dominant branch. We also summarized the proportion of distinct pairs with different dominant branches. The analysis uses block membership and is independent of trial order. Temporal weights were normalized to sum to one across the eight windows within each trial and branch. We reported their mean by window and the median of the within-trial maxima by branch. For each trial, we counted windows in which the product expert had the greater weight ($w_{p,t}>0.5$) and identified trials in which each expert had the greater weight in at least one window. These summaries reflect the learned gating weights across held-out trials.
+We extracted branch, temporal, expert, and route-mixing weights from the saved outer-test outputs of the fold-selected \CAMBER\ model. Each of the 150 trials per participant contributed its weights from the fold in which its recording block was held out. We identified the branch with the largest weight on each trial and summarized the distribution of these maxima. To assess variation within the same recording block, we paired each reference trial with every other trial in that participant's held-out block. Matrix rows give the distribution of the other trial's dominant branch given the reference trial's dominant branch. We also summarized the proportion of distinct pairs with different dominant branches. The analysis uses block membership and is independent of trial order. Temporal weights were normalized to sum to one across the eight windows within each trial and branch. We reported their mean by window and the median of the within-trial maxima by branch. For each trial, we counted windows in which the product expert had the greater weight ($w_{p,t}>0.5$) and identified trials in which each expert had the greater weight in at least one window. These summaries reflect the learned gating weights across held-out trials.
 
 \subsection{Parameter sensitivity}
-A single-factor sensitivity analysis varied learning rate, epoch count, dropout, or weight decay around the fixed configuration; the three gating scales were also perturbed individually by $\pm20\%$. An additional nested robustness analysis evaluated learning rates $\{0.012,0.018\}$, dropout $\{0,0.15\}$, and weight decay $\{0.003,0.03\}$ at 80, 120, and 160 epochs within four inner block folds per outer development partition, selected by pooled validation accuracy with cross-entropy, epoch count, and fixed candidate order as tie-breakers, and refitted the selected model on the 120 development trials before outer-block evaluation. The candidate grid was informed by earlier sensitivity analyses~\cite{cawley2010overfitting,varoquaux2017crossvalidation}.
+We varied the learning rate, epoch count, dropout, and weight decay one at a time while retaining the shared scale selected in each outer fold. We also compared the two candidate grids and summarized fixed-$\kappa$ outer-test performance descriptively. Only inner validation informed primary model selection~\cite{cawley2010overfitting,varoquaux2017crossvalidation}.
 
 \subsection{Prediction complementarity and model interpretation}
 We compared predictions for the same held-out trials to determine how often \CAMBER\ correctly classified trials that both unimodal models misclassified. For each comparison with another fusion model, we also counted trials on which both models were correct, both were incorrect, or only one was correct.
@@ -311,10 +298,10 @@ To test whether predictions depended on matching the weights to the current tria
 
 In a separate analysis, we permuted the order of the EEG window representations, the MEG window representations, or both within each trial. As a control, we applied the same permutation to the paired representations and their corresponding weights, preserving their alignment. We repeated each intervention 100 times with all model parameters held fixed.
 
-\noindent\textit{Spatial patterns of branch inputs.}
-We compared the sensor patterns of the direct and cross-modal inputs before window-wise log-variance extraction. For each outer fold, modality, and frequency band, we estimated the sensor covariance $\Sigma$ from the scaled, band-filtered signals in the four training blocks. With spatial filters arranged as rows of $W$, we computed the corresponding activation patterns as $A=\Sigma W^\top(W\Sigma W^\top)^{-1}$~\cite{haufe2014interpretation}. We applied this transformation separately to the two direct filters and to the four cross-modal filters (two paired-interaction filters and one from each direction of bidirectional fusion). We squared each column of $A$ elementwise and expressed each sensor's share of the column sum as a percentage. We then averaged these shares over filters within each group, the five folds, both bands, and the 12 participants with equal weight at each step.
+\noindent\textit{Class-specific sensor occlusion.}
+We additionally assessed sensor-level sensitivity using the saved outer-fold models without retraining. Each EEG or MEG channel was separately set to zero throughout its 4-s epoch, while all other channels and the other modality were retained. For trial $i$ with true label $y_i$, the effect of removing channel $c$ was $\Delta p_{i,c}=100[p(y_i\mid X_i)-p(y_i\mid X_i^{(-c)})]$, expressed in percentage points, where $X_i^{(-c)}$ denotes the channel-occluded input. The reference class was always the true label, irrespective of whether the original prediction was correct. Effects were averaged over held-out trials within each participant and true class, then averaged equally across the 12 participants. EEG maps used the saved standard-template electrode positions, and MEG maps used the saved sensor projection; sensors without display positions were excluded only from the maps. Interpolation, boundary extension, and smoothing served visualization only. A common color scale was used across modalities and classes.
 
 \subsection{Statistical analysis}
 The primary metric was mean participant accuracy from pooled out-of-fold predictions. Macro-recall and macro-F1 supplemented the main-model comparison. Participants, rather than the 60 overlapping training folds or 1800 individual trials, were the replication units. Participant bootstrap resampling provided 95\% confidence intervals for accuracies and paired differences; the primary accuracy summaries used 10,000 resamples. Two-sided paired sign-flip tests enumerated all $2^{12}$ sign assignments.
 
-Holm adjustment was applied separately within the nine structural/selection comparisons, the eight original EEGNet comparisons, the four additional benchmark comparisons, and the eight exploratory single-factor parameter comparisons. The eight frozen-intervention comparisons, including realignment, formed another correction family for each endpoint. The additional 40+120-epoch unfrozen EEGNet control was compared with CAMBER using a separate, unadjusted exact paired test. Unless specified otherwise, reported bootstrap intervals were unadjusted.
+Holm adjustment was applied separately within the nine structural/selection comparisons, the eight original EEGNet comparisons, the four additional benchmark comparisons, and the eight exploratory single-factor parameter comparisons. The eight frozen-intervention comparisons, including realignment, formed a separate correction family for accuracy. Cross-entropy was summarized descriptively. The additional 40+120-epoch unfrozen EEGNet control was compared with CAMBER using a separate, unadjusted exact paired test. Unless specified otherwise, reported bootstrap intervals were unadjusted.

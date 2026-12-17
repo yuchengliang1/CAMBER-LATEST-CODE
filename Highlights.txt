@@ -1,5 +1,5 @@
 CAMBER preserves modality-specific features and models EEG–MEG interactions.
 Gates adjust the weights of experts, windows, branches, and routes for each trial.
-CAMBER exceeded benchmarks by 12.39–16.83 percentage points at 76.39% accuracy.
-Replacing explicit interactions with concatenation reduced accuracy to 73.89%.
-Reassigning selection states across trials reduced accuracy to 62.72%.
+CAMBER exceeded benchmarks by 11.44–15.72 percentage points at 75.50% accuracy.
+Replacing explicit interactions with concatenation reduced accuracy to 73.06%.
+Reassigning selection states across trials reduced accuracy to 62.99%.
