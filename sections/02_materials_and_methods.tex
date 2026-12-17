@@ -38,7 +38,7 @@ Figure 2 illustrates the overall architecture of CAMBER (Conditioned Aggregation
 The CAMBER network architecture, inference implementation, and pretrained model weights are publicly available at \url{https://github.com/yuchengliang1/CAMBER-Inference}. Detailed input requirements and usage instructions are provided in the repository README.
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/Figure_02.pdf}
+\includegraphics[width=\textwidth]{figures/model_overview.png}
 \caption{Overall architecture of \CAMBER. Modality-specific preprocessing and spectral filtering are followed by role-specific spatial filtering and window-wise log-variance extraction. The extracted features support four parallel representation branches and the associated coordination modules. These branches preserve direct EEG and MEG evidence and construct paired-interaction and bidirectional-fusion representations. Input-conditioned temporal and branch aggregation produces the structured prediction. The Anchor pathway is pretrained separately and then frozen, including its spatial filters and classifier. The two prediction routes are combined for the final class decision. Detailed branch operations are shown in Fig.~\ref{fig:architecture_modules}.}
 \label{fig:architecture}
 \end{figure*}
@@ -90,7 +90,7 @@ Given the window-wise features from the band-specific spatial extractors, CAMBER
 Separate parameters are used for the $\text{EEG} \to \text{MEG}$ and $\text{MEG} \to \text{EEG}$ routes. Each descriptor is processed by an $8 \to 16$ linear--$\tanh$--dropout encoder, yielding two 16-dimensional directional representations that are concatenated into a 32-dimensional vector and projected through a $32 \to 16$ linear--$\tanh$--dropout block to obtain $h_{t,4} \in \mathbb{R}^{16}$. The arrows in Fig. 3(c) specify computational source and target roles and do not imply directed neuronal communication.
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/Figure_03.pdf}
+\includegraphics[width=\textwidth]{figures/model_modules_combined.png}
 \caption{Window-level encoders in the proposed model. Inputs to the encoders are window-wise features from the role-specific spatial extractors described in Section~3.2. (a) EEG and MEG direct branches use the same architecture with separate parameters. (b) The interaction branch combines product and absolute-difference experts using input-conditioned weights satisfying $w_{p,t}+w_{d,t}=1$ for each window $t$. (c) Separate encoders process direction-specific EEG $\rightarrow$ MEG and MEG $\rightarrow$ EEG feature pairs; their outputs are concatenated and projected to form the fused representation. The arrows in (c) indicate computational source and target roles.}
 \label{fig:architecture_modules}
 \end{figure*}

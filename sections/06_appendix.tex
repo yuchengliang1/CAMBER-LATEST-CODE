@@ -19,7 +19,7 @@ Separate one-dimensional convolutions mapped 64 channels to 32 features using a 
 \paragraph{Statistical comparison}
 Each method produced 150 out-of-fold predictions per participant. Accuracy was calculated within participants and averaged across the 12 participants. Confidence intervals used 10,000 participant-level bootstrap resamples with percentile limits and seed 20261025. The four FBCSP--LDA and Transformer paired comparisons with CAMBER formed one Holm family, using exact two-sided sign-flip tests. For those four benchmarks, the initial random seed was 20261204, with deterministic offsets for participant and fold. The additional unfrozen EEGNet comparison used the same bootstrap and exact paired-test procedures, with its single comparison reported separately without multiplicity adjustment.
 
-\twocolumn[{%
+\begin{strip}
 \begin{minipage}{\textwidth}
 \section{Participant-level accuracy}
 \label{sec:participant_accuracy}
@@ -56,5 +56,4 @@ Each participant contributes 150 out-of-fold predictions. Interaction concat.\ d
 \end{minipage}
 \end{table}
 \end{minipage}
-\vspace{1em}
-}]
+\end{strip}
